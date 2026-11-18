@@ -1,0 +1,26 @@
+================================================================================
+DIAPREDICT-X: CDC PROFILE GROUPING & HASH AUDIT REPORT
+================================================================================
+
+1. METHODOLOGY & HASH SPECIFICATION
+  - Hashing Target: All 21 discrete input features.
+  - Excluded Variable: Target column 'Diabetes_binary' (strictly excluded from hash).
+  - Hash Algorithm: SHA-256 formatted as GRP_[HEX10].
+  - Guarantee: 100% deterministic grouping across identical feature profiles.
+
+2. SUMMARY METRICS
+  - Total Survey Records:               253,680
+  - Total Unique Profile Groups:        227,908
+  - Single-Record Groups:               215,680
+  - Repeated-Record Groups:             12,228
+  - Conflicting-Label Groups:           1,566
+  - Records in Conflicting Groups:      5,218
+  - Consistent Repeated Groups:         10,662
+  - Records in Consistent Groups:       32,782
+  - Maximum Cluster Size:               59
+  - Median Cluster Size:                1.0
+
+3. EPIDEMIOLOGICAL CONFLICT INTERPRETATION
+  In a population of 253,680 people evaluated over discrete categorical survey questions,
+  identical responses naturally occur among distinct individuals with differing diabetes status.
+  Retaining these conflicting profiles preserves authentic population aleatoric variance.

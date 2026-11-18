@@ -1,0 +1,59 @@
+=====================================================================================
+DIAPREDICT-X: BEST MODEL SELECTION & CLINICAL DECISION REPORT
+Phase 7: Supervised Machine Learning Benchmark & Selection
+=====================================================================================
+Evaluation Cohort:   Track A (Original 520 Records with Stratified Group CV)
+Selected Champion:   Random Forest
+Composite Score:     1.0000 / 1.0000
+Timestamp:           2026-11-03 22:37:00
+=====================================================================================
+
+--- SECTION 1: COMPOSITE CLINICAL RANKING ---
+         model_name  composite_clinical_score  recall_mean  pr_auc_mean  roc_auc_mean  balanced_accuracy_mean  specificity_mean  brier_score_mean
+      Random Forest                    1.0000       0.9531       0.9917        0.9850                  0.9491             0.945            0.0509
+          SVM (RBF)                    0.7746       0.9438       0.9874        0.9803                  0.9219             0.900            0.0564
+            XGBoost                    0.4280       0.9125       0.9811        0.9674                  0.9262             0.940            0.0664
+Logistic Regression                    0.2832       0.9219       0.9806        0.9631                  0.8884             0.855            0.0761
+K-Nearest Neighbors                    0.1041       0.8687       0.9739        0.9659                  0.9144             0.960            0.0725
+
+--- SECTION 2: MULTI-CRITERIA DECISION STRATEGY ---
+In early-stage diabetes screening, model selection cannot rely on Accuracy alone.
+The evaluation strategy prioritized clinical utility through 5 weighted dimensions:
+  1. Recall / Sensitivity (30% weight): Minimizes False Negatives. In screening, missing an
+     early-stage asymptomatic patient delays diet/lifestyle intervention until irreversible
+     beta-cell deterioration or vascular damage occurs.
+  2. PR-AUC (25% weight): Area under the Precision-Recall curve reflects the model's ability
+     to maintain precision across high-recall operating thresholds.
+  3. ROC-AUC (20% weight): Measures discriminative ranking capability across all possible thresholds.
+  4. Balanced Accuracy (15% weight): Balances detection against Specificity (avoiding unnecessary HbA1c tests).
+  5. Brier Score (10% weight): Measures probability calibration. Accurate risk probabilities are critical
+     for the DiaPredict-X Personalized Prevention Simulation engine.
+
+--- SECTION 3: CHAMPION MODEL PROFILE (Random Forest) ---
+  * Cross-Validated ROC-AUC:         0.9850 +/- 0.0168
+  * Cross-Validated PR-AUC:          0.9917 +/- 0.0090
+  * Cross-Validated Recall:          0.9531 +/- 0.0399
+  * Cross-Validated Specificity:     0.9450 +/- 0.0570
+  * Cross-Validated Balanced Acc:    0.9491 +/- 0.0412
+  * Cross-Validated Brier Score:     0.0509 +/- 0.0186
+
+--- SECTION 4: TRADE-OFF ANALYSIS BETWEEN ALGORITHMS ---
+  * Random Forest vs. XGBoost:
+    Both tree ensembles demonstrate superior capability in capturing non-linear symptom interactions
+    (e.g., Polyuria + Polydipsia synergy and Gender interactions). Random Forest exhibits exceptional
+    stability and well-calibrated probabilities via bagging, while XGBoost offers sharp gradient splits.
+  * Logistic Regression (Baseline Linear):
+    Provides a linear benchmark. While highly interpretable via odds ratios, it slightly underperforms
+    tree ensembles due to its inability to model multi-symptom non-linear interactions without explicit terms.
+  * Support Vector Machine (RBF Kernel):
+    Achieves competitive decision boundaries in transformed feature space but requires Platt scaling
+    for probabilities, resulting in slightly higher Brier calibration error.
+  * K-Nearest Neighbors:
+    Sensitive to local symptom density and sparse clinical regions; less suitable for continuous simulation.
+
+--- SECTION 5: CLINICAL SCOPE & REGULATORY DISCLAIMER ---
+  * This model is developed as an early risk-stratification and clinical decision-support tool.
+  * No claim of absolute clinical superiority or diagnostic certainty is made.
+  * Predicted risk scores are intended to prioritize patients for confirmatory clinical laboratory tests
+    (Fasting Plasma Glucose, HbA1c, or Oral Glucose Tolerance Test).
+=====================================================================================

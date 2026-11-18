@@ -1,0 +1,191 @@
+================================================================================
+DIAPREDICT-X: CDC ASSESSMENT EXECUTION & ERROR HANDLING AUDIT REPORT
+Bug Fix: "CDC assessment failed: [object Object]" Resolution
+File: reports/cdc_assessment_execution_fix_report.txt
+================================================================================
+
+1. EXECUTIVE SUMMARY & PROBLEM INVESTIGATION
+--------------------------------------------------------------------------------
+During testing of the CDC Lifestyle-Based Assessment page (/cdc/assessment), submitting
+the assessment form triggered an error toast notification:
+    "CDC assessment failed: [object Object]"
+and the assessment could not proceed to /cdc/results.
+
+A comprehensive end-to-end investigation across the frontend, FastAPI backend, Pydantic
+schema, XGBoost champion inference pipeline, and SQLite storage identified two concurrent
+root causes:
+
+Root Cause A: Frontend Stringification of Complex Error Payloads (api.js)
+  In frontend/js/api.js line 31:
+      const errorMsg = (data && data.detail) || `API error (${response.status}): ${response.statusText}`;
+      throw new Error(errorMsg);
+  When FastAPI returns an HTTP 422 Unprocessable Entity error (validation failure),
+  data.detail is formatted as a JSON array of objects:
+      [{"type": "...", "loc": ["body", "patient_inputs", "BMI"], "msg": "..."}]
+  In JavaScript, passing an Array of Objects to `new Error(...)` casts it via
+  Array.prototype.toString(), which evaluates each object to "[object Object]".
+  Consequently, cdc_assessment.js toasted `CDC assessment failed: ${error.message}`,
+  producing the uninformative "[object Object]" toast instead of actionable clinical guidance.
+
+Root Cause B: Form Input Sanitization & Empty/NaN Propagation (cdc_assessment.js)
+  In frontend/js/cdc_assessment.js, extractCDCFormData() parsed numeric inputs
+  directly (e.g. parseFloat(bmiInput.value), parseInt(physHlth.value, 10)).
+  If an input was left blank, cleared, or contained non-numeric characters:
+  - parseFloat("") and parseInt("", 10) produced NaN.
+  - In JavaScript, NaN in a JSON payload serializes to `null` (e.g. {"BMI": null}).
+  - Pydantic's CDCQuestionnaire schema rejected `null` with HTTP 422 ("Input should be a valid number").
+  - The subsequent client validation checks for PhysHlth and MentHlth (e.g. `patientData.PhysHlth < 0`)
+    evaluated to false for NaN, allowing the malformed payload to reach the backend.
+
+Root Cause C: Outdated CDC Questionnaire Threshold Terminology (cdc_assessment.html)
+  Line 477 of frontend/pages/cdc_assessment.html contained the obsolete phrase:
+      "Both population screening (T* = 14.50%) and diagnostic (T = 50.0%) thresholds will be evaluated."
+  In clinical machine learning, T = 50.0% is the default statistical cutoff, not a medical
+  diagnostic threshold. Standardized academic terminology and mandatory non-diagnostic
+  disclaimers were required.
+
+
+2. CODE MODIFICATIONS & ARCHITECTURAL FIXES
+--------------------------------------------------------------------------------
+File 1: frontend/js/api.js
+  - Implemented DiaPredictAPI.formatErrorMessage(response, data, caughtError):
+    * Recursively extracts and formats FastAPI 422 validation error arrays:
+      Extracts clean field names (stripping internal "body", "patient_inputs" prefixes)
+      and combines them with specific validation rules (e.g., "BMI: Input should be greater than or equal to 12").
+    * Handles FastAPI HTTPException string details (e.g., HTTP 400 messages).
+    * Handles detail objects containing msg, message, or error properties.
+    * Fallback mappings for standard HTTP status codes (400, 401, 403, 404, 422, 500, 502-504).
+    * Gracefully handles network exceptions (TypeError fetch rejections) and non-JSON server responses.
+  - Completely guarantees `throw new Error(errorMsg)` always carries a clean, human-readable string.
+
+File 2: frontend/js/cdc_assessment.js
+  - Updated extractCDCFormData():
+    * String-trims all input values before parsing.
+    * Explicitly detects empty strings and non-numeric inputs as NaN.
+    * Strictly normalizes all 14 binary toggle fields to 0 or 1.
+  - Strengthened client-side form validation before dispatch:
+    * BMI: Enforces 12.0 <= BMI <= 98.0 kg/m² with warning toast and auto-focus.
+    * PhysHlth: Enforces 0 <= PhysHlth <= 30 integer days.
+    * MentHlth: Enforces 0 <= MentHlth <= 30 integer days.
+    * GenHlth: Enforces discrete rating 1 to 5.
+    * Age: Enforces CDC 13-level category bracket (1 to 13).
+    * Education: Enforces discrete level 1 to 6.
+    * Income: Enforces discrete bracket 1 to 8.
+  - Enhanced error catch block:
+    * Extracts error.message safely, ensuring users receive actionable feedback.
+
+File 3: frontend/pages/cdc_assessment.html
+  - Added `novalidate` attribute to `<form id="cdcAssessmentForm" novalidate>`:
+    * Prevents browser default unstyled tooltips from interrupting custom toast notifications.
+  - Updated line 476-478 terminology:
+    * Replaced "population screening" and "diagnostic (T = 50.0%)" with:
+      "Both Screening-Oriented (T* = 14.50%) and Default Model Classification (T = 50.00%) thresholds will be evaluated."
+    * Added formal academic non-diagnostic disclaimer:
+      "These results represent machine-learning classifications based on survey data. They do not diagnose diabetes or confirm a medical condition."
+
+
+3. CDC 21-FEATURE SCHEMA & BOUNDARY SPECIFICATION
+--------------------------------------------------------------------------------
+All 21 BRFSS features are strictly validated on both frontend and backend:
++----+----------------------+------------+--------------------+------------------------------------------+
+| #  | Feature Name         | Type       | Valid Range        | Clinical Meaning                         |
++----+----------------------+------------+--------------------+------------------------------------------+
+| 1  | HighBP               | Binary     | {0, 1}             | High Blood Pressure Diagnosed            |
+| 2  | HighChol             | Binary     | {0, 1}             | High Blood Cholesterol Diagnosed         |
+| 3  | CholCheck            | Binary     | {0, 1}             | Cholesterol Checked in Past 5 Years      |
+| 4  | BMI                  | Continuous | 12.0 - 98.0 kg/m²  | Body Mass Index                          |
+| 5  | Smoker               | Binary     | {0, 1}             | Smoked >= 100 Cigarettes Lifetime        |
+| 6  | Stroke               | Binary     | {0, 1}             | History of Cerebrovascular Stroke        |
+| 7  | HeartDiseaseorAttack | Binary     | {0, 1}             | Coronary Heart Disease or MI             |
+| 8  | PhysActivity         | Binary     | {0, 1}             | Physical Activity in Past 30 Days        |
+| 9  | Fruits               | Binary     | {0, 1}             | Fruit Consumption >= 1 time/day          |
+| 10 | Veggies              | Binary     | {0, 1}             | Vegetable Consumption >= 1 time/day      |
+| 11 | HvyAlcoholConsump    | Binary     | {0, 1}             | Heavy Alcohol Consumption                |
+| 12 | AnyHealthcare        | Binary     | {0, 1}             | Health Care Coverage                     |
+| 13 | NoDocbcCost          | Binary     | {0, 1}             | Could Not See Doctor Due to Cost         |
+| 14 | GenHlth              | Ordinal    | {1, 2, 3, 4, 5}    | General Health (1=Excellent to 5=Poor)   |
+| 15 | MentHlth             | Integer    | 0 - 30 days        | Mental Stress Days in Past 30 Days       |
+| 16 | PhysHlth             | Integer    | 0 - 30 days        | Physical Illness Days in Past 30 Days    |
+| 17 | DiffWalk             | Binary     | {0, 1}             | Serious Difficulty Walking or Stairs     |
+| 18 | Sex                  | Binary     | {0, 1}             | Biological Sex (0=Female, 1=Male)        |
+| 19 | Age                  | Ordinal    | {1 ... 13}         | Age Category Bracket (1=18-24 to 13=80+) |
+| 20 | Education            | Ordinal    | {1 ... 6}          | Education Level (1=None to 6=College 4+) |
+| 21 | Income               | Ordinal    | {1 ... 8}          | Income Bracket (1=<$10k to 8=>$75k)      |
++----+----------------------+------------+--------------------+------------------------------------------+
+
+
+4. VERIFICATION TEST RESULTS
+--------------------------------------------------------------------------------
+A dedicated automated verification suite (scripts/test_cdc_assessment_verification.py)
+and Selenium headless Edge test (scripts/test_cdc_assessment_browser.py) were executed:
+
+Test A: Valid CDC Assessment Submission
+  - Endpoint: POST /api/cdc/assessment/predict
+  - Status: PASS (HTTP 200 OK)
+  - Returned: assessment_id, probability, probability_pct, screening_prediction,
+    diagnostic_prediction, shap_explanation, recommendations.
+
+Test B: Binary Input Boundary Validation
+  - Evaluated all 14 binary features with out-of-range values (-1, 2).
+  - Status: PASS (14/14 features returned HTTP 422 validation errors).
+
+Test C: Ordinal Feature Boundary Validation
+  - Evaluated GenHlth (0, 6), Age (0, 14), Education (0, 7), Income (0, 9).
+  - Status: PASS (All out-of-range boundaries rejected with HTTP 422).
+
+Test D: Continuous Boundary Limits
+  - Evaluated BMI (<12.0, >98.0) and PhysHlth / MentHlth (<0, >30).
+  - Status: PASS (Rejected with HTTP 422; valid boundary edges 12.0, 98.0, 0, 30 accepted with HTTP 200).
+
+Test E: Error Response Structure & [object Object] Prevention
+  - Evaluated structured error payloads and verified Pydantic loc/msg formatting.
+  - Status: PASS (Zero [object Object] occurrences; formatted as "Field: Message").
+
+Test F: SQLite Persistence & Segregation
+  - Database: data/assessment_history.db
+  - System B Table: cdc_assessment_history (Verified record written, contains all 21 inputs).
+  - System A Table: assessment_history (Verified zero contamination / zero collision).
+  - Status: PASS (100% Isolated).
+
+Test G: Headless Browser Automation (Selenium Edge)
+  - Navigated to http://127.0.0.1:8000/cdc/assessment.
+  - Tested invalid BMI input: Client toast displayed "Please enter a valid BMI between 12.0 and 98.0 kg/m²."
+  - Set valid profile (BMI: 34.0, HighBP: Yes, HighChol: Yes).
+  - Clicked "Run CDC Assessment ->".
+  - Verified loading overlay, backend prediction, and automatic redirect to /cdc/results.
+  - Verified results page rendering: Plotly gauge chart, dual threshold analysis cards, top SHAP drivers.
+  - Captured verified screenshot:
+    reports/final_screenshots/cdc_assessment_success.png (153,980 bytes).
+  - Status: PASS.
+
+
+5. BASELINE ASSET INTEGRITY & REGRESSION AUDIT
+--------------------------------------------------------------------------------
+Cryptographic SHA-256 verification confirmed all core models and raw datasets are bit-for-bit preserved:
+- data/raw/diabetes_data_upload.csv:
+  7889D9D0BEB7DD1CCC58DA99F72763F16AFB259B5DBBAA086F8195366FF66137  [MATCH - INTACT]
+- models/random_forest.pkl:
+  A78C8EA9CB35EC0C7B4A8254628EFFE2FFCC2842F46E6E0FD553A54D513552E6  [MATCH - INTACT]
+- data/raw/diabetes_binary_health_indicators_BRFSS2015.csv:
+  19F367E3E3350768F0C144C5D73EE5B355F67A57EAAA86CA7BD8AEC594D8B1D0  [MATCH - INTACT]
+- models/cdc/champion_cdc_model.pkl:
+  EFD1BD060ACD28059B926F22B1D4E1C508ABB817CC312BBFBC2F43A371410A5C  [MATCH - INTACT]
+
+Automated Pytest Regression Suite:
+- Command: pytest tests -v
+- Result: 76 passed, 0 failed (100% PASS RATE in 6.92s).
+
+Phase 17 Master Audit Runner:
+- Command: python scripts/run_final_audit.py
+- Result: Returncode 0 (Asset Preservation: PASS, Database Isolation: PASS, Pytest: PASS).
+
+
+6. CONCLUSION
+--------------------------------------------------------------------------------
+The critical bug "CDC assessment failed: [object Object]" has been definitively resolved.
+The unified API client and CDC questionnaire form now robustly validate and sanitize all
+21 lifestyle features, gracefully handle any validation or network anomalies with clear,
+informative messages, correctly reflect standardized dual-threshold academic terminology,
+and seamlessly transition the user from questionnaire submission to full clinical results.
+================================================================================
+

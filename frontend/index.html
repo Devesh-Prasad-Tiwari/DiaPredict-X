@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DiaPredict-X | Dual-Model Diabetes Risk Assessment Platform</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Dual-Model XAI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item active">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini" style="margin-bottom: 6px;">
+          <div class="badge-title">System A: Random Forest</div>
+          <div>AUC: <strong>0.9850</strong> | Sens: <strong>95.3%</strong></div>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">520 Cohort &bull; 16 Symptoms</div>
+        </div>
+        <div class="model-badge-mini">
+          <div class="badge-title">System B: CDC XGBoost</div>
+          <div>AUC: <strong>0.8315</strong> | Sens: <strong>77.82%</strong></div>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">253K BRFSS &bull; 21 Indicators</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>DiaPredict-X Clinical Intelligence Portal</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <!-- Hero Header -->
+        <div class="header-banner">
+          <div>
+            <h1>🩺 DiaPredict-X</h1>
+            <p>Explainable AI-Based Early Diabetes Risk Assessment & Personalized Prevention Simulation System</p>
+          </div>
+          <div class="clinical-badge">B.Tech CSE AI & ML Capstone</div>
+        </div>
+
+        <!-- System Architecture Overview Banner -->
+        <div class="card" style="margin-bottom: 28px; background: linear-gradient(to right, #FFFFFF, #F8FAFC); border-left: 4px solid var(--primary-blue);">
+          <div style="display: flex; justify-content: space-between; align-items: flex-start; flex-wrap: wrap; gap: 16px;">
+            <div style="flex: 1; min-width: 320px;">
+              <h3 style="color: var(--dark-blue); margin-bottom: 8px; display: flex; align-items: center; gap: 8px;">
+                <i data-lucide="shield-check" style="color: var(--primary-blue);"></i> Dual-Model Architectural Framework
+              </h3>
+              <p style="font-size: 0.95rem; line-height: 1.6; color: var(--text-secondary); margin-bottom: 0;">
+                DiaPredict-X integrates two complementary, independently trained and cross-validated machine learning systems.
+                <strong>System A</strong> targets immediate, acute symptomatic screening using individual clinical presentation, while
+                <strong>System B</strong> operates at epidemiological population scale, assessing longitudinal lifestyle and metabolic indicators from the CDC BRFSS surveillance initiative.
+              </p>
+            </div>
+            <div style="display: flex; gap: 10px;">
+              <a href="/history" class="btn btn-outline" style="font-size: 0.85rem;"><i data-lucide="database"></i> View History</a>
+              <a href="/about" class="btn btn-outline" style="font-size: 0.85rem;"><i data-lucide="info"></i> Architecture</a>
+            </div>
+          </div>
+        </div>
+
+        <!-- Two Prominent Assessment Selection Cards -->
+        <h2 style="margin-bottom: 18px; color: var(--dark-blue); display: flex; align-items: center; gap: 10px;">
+          <i data-lucide="stethoscope" style="color: var(--primary-blue);"></i> Select Assessment Pathway
+        </h2>
+
+        <div class="grid-2" style="margin-bottom: 32px; gap: 24px;">
+          <!-- Card A: Symptom-Based Assessment -->
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--primary-blue); position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 12px; right: 14px;">
+              <span class="risk-badge risk-badge-low" style="font-size: 0.72rem; letter-spacing: 0.05em;">SYSTEM A &bull; CLINICAL</span>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #E3F2FD; color: var(--primary-blue); display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                  🩺
+                </div>
+                <div>
+                  <h3 style="font-size: 1.25rem; margin-bottom: 2px;">Symptom-Based Risk Assessment</h3>
+                  <div style="font-size: 0.82rem; color: var(--text-muted);">Acute Clinical Symptom Screening Pipeline</div>
+                </div>
+              </div>
+
+              <p style="font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px;">
+                Evaluates hallmark symptoms (polyuria, polydipsia, acute weight loss, blurred vision) to identify immediate clinical risk for early symptomatic onset.
+              </p>
+
+              <!-- System A Key Specs -->
+              <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; margin-bottom: 18px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 0.85rem;">
+                  <div><strong style="color: var(--dark-blue);">Dataset:</strong> 520 Patient Records</div>
+                  <div><strong style="color: var(--dark-blue);">Features:</strong> 16 Clinical Symptoms</div>
+                  <div><strong style="color: var(--dark-blue);">Algorithm:</strong> Random Forest Classifier</div>
+                  <div><strong style="color: var(--dark-blue);">ROC-AUC:</strong> <span style="color: var(--primary-blue); font-weight: 700;">0.9850</span></div>
+                  <div><strong style="color: var(--dark-blue);">Sensitivity:</strong> <span style="color: var(--success); font-weight: 700;">95.3%</span></div>
+                  <div><strong style="color: var(--dark-blue);">Validation:</strong> 5-Fold StratifiedGroupKFold</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px;">Key Capabilities:</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <span class="clinical-tag" style="background:#E3F2FD; color:var(--primary-blue); padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">SHAP Waterfall Plots</span>
+                  <span class="clinical-tag" style="background:#E3F2FD; color:var(--primary-blue); padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">LIME Local Surrogates</span>
+                  <span class="clinical-tag" style="background:#E3F2FD; color:var(--primary-blue); padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">Symptom Sensitivity Simulator</span>
+                  <span class="clinical-tag" style="background:#E3F2FD; color:var(--primary-blue); padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">Zero Data Leakage</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <a href="/assessment" class="btn btn-primary btn-block" style="font-size: 1rem; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span>Start Symptom Assessment</span>
+                <i data-lucide="arrow-right"></i>
+              </a>
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; padding: 0 4px;">
+                <a href="/explainability" style="color: var(--primary-blue);"><i data-lucide="activity" style="width:14px;height:14px;vertical-align:middle;"></i> XAI Insights</a>
+                <a href="/simulator" style="color: var(--primary-blue);"><i data-lucide="sliders" style="width:14px;height:14px;vertical-align:middle;"></i> What-If Engine</a>
+                <a href="/recommendations" style="color: var(--primary-blue);"><i data-lucide="lightbulb" style="width:14px;height:14px;vertical-align:middle;"></i> Guidance</a>
+              </div>
+            </div>
+          </div>
+
+          <!-- Card B: Lifestyle-Based Assessment -->
+          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #0D2B45; position: relative; overflow: hidden;">
+            <div style="position: absolute; top: 12px; right: 14px;">
+              <span class="risk-badge" style="background:#FEF3C7; color:#92400E; font-size: 0.72rem; letter-spacing: 0.05em;">SYSTEM B &bull; EPIDEMIOLOGICAL</span>
+            </div>
+            <div>
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 12px;">
+                <div style="width: 48px; height: 48px; border-radius: var(--radius-md); background: #E0E7FF; color: #3730A3; display: flex; align-items: center; justify-content: center; font-size: 24px;">
+                  📊
+                </div>
+                <div>
+                  <h3 style="font-size: 1.25rem; margin-bottom: 2px;">Lifestyle-Based Risk Assessment</h3>
+                  <div style="font-size: 0.82rem; color: var(--text-muted);">CDC BRFSS Population Screening Pipeline</div>
+                </div>
+              </div>
+
+              <p style="font-size: 0.92rem; line-height: 1.6; margin-bottom: 16px;">
+                Screens population-scale metabolic and behavioral indicators (BMI, blood pressure, cholesterol, activity, diet) to detect prediabetes and chronic risk before symptom emergence.
+              </p>
+
+              <!-- System B Key Specs -->
+              <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px; margin-bottom: 18px;">
+                <div style="display: grid; grid-template-columns: repeat(2, 1fr); gap: 10px; font-size: 0.85rem;">
+                  <div><strong style="color: var(--dark-blue);">Dataset:</strong> 253,680 CDC BRFSS Records</div>
+                  <div><strong style="color: var(--dark-blue);">Features:</strong> 21 Health Indicators</div>
+                  <div><strong style="color: var(--dark-blue);">Algorithm:</strong> Champion XGBoost Classifier</div>
+                  <div><strong style="color: var(--dark-blue);">ROC-AUC:</strong> <span style="color: var(--primary-blue); font-weight: 700;">0.8315</span> (0.8302 Held-out)</div>
+                  <div><strong style="color: var(--dark-blue);">Screening Cutoff:</strong> <span style="color: var(--success); font-weight: 700;">T* = 14.50%</span> (77.8% Sens)</div>
+                  <div><strong style="color: var(--dark-blue);">Validation:</strong> 5-Fold StratifiedGroupKFold</div>
+                </div>
+              </div>
+
+              <div style="margin-bottom: 20px;">
+                <div style="font-size: 0.8rem; font-weight: 700; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); margin-bottom: 8px;">Key Capabilities:</div>
+                <div style="display: flex; flex-wrap: wrap; gap: 6px;">
+                  <span class="clinical-tag" style="background:#E0E7FF; color:#3730A3; padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">Dual Cutoffs (14.5% / 50%)</span>
+                  <span class="clinical-tag" style="background:#E0E7FF; color:#3730A3; padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">Global & Local SHAP</span>
+                  <span class="clinical-tag" style="background:#E0E7FF; color:#3730A3; padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">Lifestyle What-If Sliders</span>
+                  <span class="clinical-tag" style="background:#E0E7FF; color:#3730A3; padding:4px 10px; border-radius:4px; font-size:0.75rem; font-weight:600;">6-Domain Recommendations</span>
+                </div>
+              </div>
+            </div>
+
+            <div>
+              <a href="/cdc/assessment" class="btn btn-primary btn-block" style="background: var(--dark-blue); font-size: 1rem; padding: 12px; margin-bottom: 10px; display: flex; align-items: center; justify-content: center; gap: 8px;">
+                <span>Start Lifestyle Assessment</span>
+                <i data-lucide="arrow-right"></i>
+              </a>
+              <div style="display: flex; justify-content: space-between; font-size: 0.82rem; padding: 0 4px;">
+                <a href="/cdc/explainability" style="color: var(--dark-blue);"><i data-lucide="sparkles" style="width:14px;height:14px;vertical-align:middle;"></i> CDC XAI</a>
+                <a href="/cdc/simulator" style="color: var(--dark-blue);"><i data-lucide="sliders-horizontal" style="width:14px;height:14px;vertical-align:middle;"></i> Lifestyle Sim</a>
+                <a href="/cdc/recommendations" style="color: var(--dark-blue);"><i data-lucide="heart-pulse" style="width:14px;height:14px;vertical-align:middle;"></i> Guidance</a>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- System Architecture Comparison Table -->
+        <div class="card" style="margin-bottom: 32px;">
+          <div class="card-header">
+            <h3><i data-lucide="columns" style="color: var(--primary-blue);"></i> Comprehensive System Architecture Comparison</h3>
+            <span class="risk-badge risk-badge-low" style="font-size: 0.75rem;">Phase 16 Dual Integration</span>
+          </div>
+          <div class="table-container" style="overflow-x: auto;">
+            <table class="data-table" style="width: 100%; border-collapse: collapse; font-size: 0.88rem;">
+              <thead>
+                <tr style="background-color: #F8FAFC; border-bottom: 2px solid var(--border-color); text-align: left;">
+                  <th style="padding: 12px 14px; color: var(--dark-blue);">Architectural Dimension</th>
+                  <th style="padding: 12px 14px; color: var(--primary-blue);">System A: Symptom-Based Screening</th>
+                  <th style="padding: 12px 14px; color: var(--dark-blue);">System B: CDC Lifestyle-Based Screening</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 14px; font-weight: 600;">Data Provenance</td>
+                  <td style="padding: 12px 14px;">Hospital clinical questionnaire (520 patients)</td>
+                  <td style="padding: 12px 14px;">CDC BRFSS 2015 national survey (253,680 respondents)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color); background: #FAFDFE;">
+                  <td style="padding: 12px 14px; font-weight: 600;">Input Features</td>
+                  <td style="padding: 12px 14px;">16 acute clinical symptoms & demographics</td>
+                  <td style="padding: 12px 14px;">21 behavioral, clinical, and socioeconomic health indicators</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 14px; font-weight: 600;">Target Definition</td>
+                  <td style="padding: 12px 14px;">Positive / Negative diabetes clinical diagnosis</td>
+                  <td style="padding: 12px 14px;"><code>Diabetes_binary</code> (0: No diabetes, 1: Pre/Diabetes)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color); background: #FAFDFE;">
+                  <td style="padding: 12px 14px; font-weight: 600;">Champion Algorithm</td>
+                  <td style="padding: 12px 14px;"><strong>Random Forest Classifier</strong> (100 estimators)</td>
+                  <td style="padding: 12px 14px;"><strong>XGBoost Classifier</strong> (Depth 6, scale_pos_weight 1.5)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 14px; font-weight: 600;">Cross-Validation Strategy</td>
+                  <td style="padding: 12px 14px;">5-Fold StratifiedGroupKFold (251 distinct profile groups)</td>
+                  <td style="padding: 12px 14px;">5-Fold StratifiedGroupKFold (zero group leakage, 202K train / 50K test)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color); background: #FAFDFE;">
+                  <td style="padding: 12px 14px; font-weight: 600;">Discriminative Power (ROC-AUC)</td>
+                  <td style="padding: 12px 14px;"><strong style="color: var(--primary-blue);">0.9850 &plusmn; 0.0168</strong></td>
+                  <td style="padding: 12px 14px;"><strong style="color: var(--dark-blue);">0.8315 &plusmn; 0.0035</strong> (0.8302 on 50,737 held-out test)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 14px; font-weight: 600;">Decision Thresholds</td>
+                  <td style="padding: 12px 14px;">Standard classification threshold: <strong>T = 50.0%</strong></td>
+                  <td style="padding: 12px 14px;">Dual: Screening-Oriented <strong>T* = 14.50%</strong> & Default Classification <strong>T = 50.0%</strong></td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color); background: #FAFDFE;">
+                  <td style="padding: 12px 14px; font-weight: 600;">Screening Sensitivity</td>
+                  <td style="padding: 12px 14px;"><strong style="color: var(--success);">95.3%</strong> (Minimizes false negatives)</td>
+                  <td style="padding: 12px 14px;"><strong style="color: var(--success);">77.82%</strong> at T* = 14.50% (High population recall)</td>
+                </tr>
+                <tr style="border-bottom: 1px solid var(--border-color);">
+                  <td style="padding: 12px 14px; font-weight: 600;">Explainability Toolkit</td>
+                  <td style="padding: 12px 14px;">SHAP TreeExplainer Waterfall, LIME Tabular Surrogates</td>
+                  <td style="padding: 12px 14px;">Global Beeswarm/Bar SHAP, Local Waterfall, LIME Surrogates</td>
+                </tr>
+                <tr style="background: #FAFDFE;">
+                  <td style="padding: 12px 14px; font-weight: 600;">Primary Clinical Use Case</td>
+                  <td style="padding: 12px 14px;">Immediate clinical triage for acute symptomatic presentations</td>
+                  <td style="padding: 12px 14px;">Public health screening and longitudinal lifestyle risk prevention</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Quick Access Dashboard Grid -->
+        <h3 style="margin-bottom: 16px; color: var(--dark-blue);">🌐 Complete Application Modules</h3>
+        <div class="grid-3" style="margin-bottom: 28px;">
+          <!-- Card 1 -->
+          <div class="module-card">
+            <div>
+              <div class="module-icon"><i data-lucide="clipboard-check"></i></div>
+              <h3>Symptom Screening</h3>
+              <p>Complete the validated 16-parameter acute symptom questionnaire evaluated against our Random Forest champion model.</p>
+            </div>
+            <a href="/assessment" class="btn btn-outline btn-block">Symptom Assessment &rarr;</a>
+          </div>
+
+          <!-- Card 2 -->
+          <div class="module-card">
+            <div>
+              <div class="module-icon"><i data-lucide="file-text"></i></div>
+              <h3>CDC Lifestyle Screening</h3>
+              <p>Complete the 21-factor CDC BRFSS lifestyle survey evaluated against our XGBoost population screening model.</p>
+            </div>
+            <a href="/cdc/assessment" class="btn btn-outline btn-block">CDC Assessment &rarr;</a>
+          </div>
+
+          <!-- Card 3 -->
+          <div class="module-card">
+            <div>
+              <div class="module-icon"><i data-lucide="sliders-horizontal"></i></div>
+              <h3>Interactive Simulators</h3>
+              <p>Conduct What-If sensitivity analysis on either symptom combinations or modifiable lifestyle factors.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <a href="/simulator" class="btn btn-outline btn-block" style="font-size: 0.8rem;">Symptoms</a>
+              <a href="/cdc/simulator" class="btn btn-outline btn-block" style="font-size: 0.8rem;">Lifestyle</a>
+            </div>
+          </div>
+
+          <!-- Card 4 -->
+          <div class="module-card">
+            <div>
+              <div class="module-icon"><i data-lucide="sparkles"></i></div>
+              <h3>Explainable AI (XAI)</h3>
+              <p>Inspect game-theoretic SHAP feature attributions and local LIME surrogates across both models.</p>
+            </div>
+            <div style="display: flex; gap: 8px;">
+              <a href="/explainability" class="btn btn-outline btn-block" style="font-size: 0.8rem;">Symptom XAI</a>
+              <a href="/cdc/explainability" class="btn btn-outline btn-block" style="font-size: 0.8rem;">CDC XAI</a>
+            </div>
+          </div>
+
+          <!-- Card 5 -->
+          <div class="module-card">
+            <div>
+              <div class="module-icon"><i data-lucide="database"></i></div>
+              <h3>Audit & History</h3>
+              <p>Query, inspect, and export persistent assessment records from both SQLite history databases.</p>
+            </div>
+            <a href="/history" class="btn btn-outline btn-block">Audit History &rarr;</a>
+          </div>
+
+          <!-- Card 6 -->
+          <div class="module-card">
+            <div>
+              <div class="module-icon"><i data-lucide="info"></i></div>
+              <h3>About & Governance</h3>
+              <p>Detailed engineering documentation on group-aware cross-validation, models, and clinical disclaimers.</p>
+            </div>
+            <a href="/about" class="btn btn-outline btn-block">Read Documentation &rarr;</a>
+          </div>
+        </div>
+
+        <!-- Medical Disclaimer Notice -->
+        <div class="disclaimer-warning">
+          <strong>Regulatory Notice:</strong> DiaPredict-X is an artificial intelligence decision-support research prototype developed for academic and scientific investigation. It is NOT a clinical diagnostic device and has not received FDA or CE regulatory clearance. Risk probabilities indicate statistical screening likelihood and should always be corroborated by formal clinical laboratory assays (Fasting Blood Glucose or HbA1c).
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+</body>
+</html>

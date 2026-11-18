@@ -1,0 +1,17 @@
+Feature,Feature_Type,Overall_Metric,Positive_Class_Metric,Negative_Class_Metric,Statistical_Test,Test_Statistic,P_Value,Effect_Size_or_OR,Correlation_with_Class
+Age,Numerical (Continuous),"Mean=48.03, Median=47.5, IQR=18.0","Mean=49.07, Median=48.0","Mean=46.36, Median=45.0",Two-Sample Welch's t-test,2.489,1.3193e-02,Delta=2.71 yrs,0.1087
+Gender,Categorical (Binary),"Male=328 (63.1%), Female=192 (36.9%)","Female Pos=90.1%, Male Pos=44.8%","Female Neg=9.9%, Male Neg=55.2%",Chi-Square Test of Independence,103.037,3.2897e-24,Odds Ratio=0.089,0.4492
+Polydipsia,Categorical (Symptom Binary),Yes=233 (44.81%),Yes=225 (70.31%),Yes=8 (4.0%),Chi-Square Test of Independence,216.172,6.1870e-49,Odds Ratio=56.842,0.6487
+Polyuria,Categorical (Symptom Binary),Yes=258 (49.62%),Yes=243 (75.94%),Yes=15 (7.5%),Chi-Square Test of Independence,227.866,1.7409e-51,Odds Ratio=38.922,0.6659
+sudden weight loss,Categorical (Symptom Binary),Yes=217 (41.73%),Yes=188 (58.75%),Yes=29 (14.5%),Chi-Square Test of Independence,97.296,5.9692e-23,Odds Ratio=8.398,0.4366
+partial paresis,Categorical (Symptom Binary),Yes=224 (43.08%),Yes=192 (60.0%),Yes=32 (16.0%),Chi-Square Test of Independence,95.388,1.5653e-22,Odds Ratio=7.875,0.4323
+Irritability,Categorical (Symptom Binary),Yes=126 (24.23%),Yes=110 (34.38%),Yes=16 (8.0%),Chi-Square Test of Independence,45.208,1.7715e-11,Odds Ratio=6.024,0.2995
+Polyphagia,Categorical (Symptom Binary),Yes=237 (45.58%),Yes=189 (59.06%),Yes=48 (24.0%),Chi-Square Test of Independence,59.595,1.1652e-14,Odds Ratio=4.569,0.3425
+visual blurring,Categorical (Symptom Binary),Yes=233 (44.81%),Yes=175 (54.69%),Yes=58 (29.0%),Chi-Square Test of Independence,31.808,1.7015e-08,Odds Ratio=2.955,0.2513
+weakness,Categorical (Symptom Binary),Yes=305 (58.65%),Yes=218 (68.12%),Yes=87 (43.5%),Chi-Square Test of Independence,29.768,4.8698e-08,Odds Ratio=2.776,0.2433
+Genital thrush,Categorical (Symptom Binary),Yes=116 (22.31%),Yes=83 (25.94%),Yes=33 (16.5%),Chi-Square Test of Independence,5.792,1.6098e-02,Odds Ratio=1.772,0.1103
+muscle stiffness,Categorical (Symptom Binary),Yes=195 (37.5%),Yes=135 (42.19%),Yes=60 (30.0%),Chi-Square Test of Independence,7.289,6.9391e-03,Odds Ratio=1.703,0.1225
+Obesity,Categorical (Symptom Binary),Yes=88 (16.92%),Yes=61 (19.06%),Yes=27 (13.5%),Chi-Square Test of Independence,2.327,1.2711e-01,Odds Ratio=1.509,0.0722
+delayed healing,Categorical (Symptom Binary),Yes=239 (45.96%),Yes=153 (47.81%),Yes=86 (43.0%),Chi-Square Test of Independence,0.962,3.2666e-01,Odds Ratio=1.214,0.047
+Itching,Categorical (Symptom Binary),Yes=253 (48.65%),Yes=154 (48.12%),Yes=99 (49.5%),Chi-Square Test of Independence,0.046,8.2975e-01,Odds Ratio=0.946,-0.0134
+Alopecia,Categorical (Symptom Binary),Yes=179 (34.42%),Yes=78 (24.38%),Yes=101 (50.5%),Chi-Square Test of Independence,36.064,1.9093e-09,Odds Ratio=0.316,-0.2675

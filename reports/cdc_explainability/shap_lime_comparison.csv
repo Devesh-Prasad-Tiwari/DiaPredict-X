@@ -1,0 +1,6 @@
+Case,True_Label,Pred_Risk,SHAP_Top5,LIME_Top5,Shared_Features,Jaccard_Overlap,Direction_Agreement,SHAP_Time_ms,LIME_Time_ms
+Case 1,1,74.0%,"BMI, GenHlth, HighBP, Age, HeartDiseaseorAttack","GenHlth, BMI, CholCheck, HighBP, HighChol","HighBP, BMI, GenHlth",42.9%,100.0%,9.5,18.0
+Case 2,0,2.1%,"GenHlth, Age, HighBP, BMI, HighChol","BMI, HighBP, CholCheck, GenHlth, HighChol","HighChol, HighBP, GenHlth, BMI",66.7%,100.0%,9.6,17.1
+Case 3,0,14.1%,"GenHlth, HighBP, BMI, HighChol, Income","BMI, HighBP, CholCheck, GenHlth, HighChol","HighChol, HighBP, GenHlth, BMI",66.7%,100.0%,11.0,16.7
+Case 4,0,49.8%,"BMI, HighBP, Age, HighChol, GenHlth","BMI, HighBP, CholCheck, HighChol, HvyAlcoholConsump","HighChol, HighBP, BMI",42.9%,100.0%,9.1,16.7
+Case 5,1,2.5%,"GenHlth, BMI, HighBP, HighChol, Age","BMI, HighBP, CholCheck, GenHlth, HeartDiseaseorAttack","HighBP, GenHlth, BMI",42.9%,100.0%,10.1,16.0

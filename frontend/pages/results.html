@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Prediction Results | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Explainable AI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item active">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini" style="margin-bottom:6px;">
+          <div class="badge-title">System A: Random Forest</div>
+          <div>AUC: <strong>0.9850</strong> | Sens: <strong>95.3%</strong></div>
+        </div>
+        <div class="model-badge-mini">
+          <div class="badge-title">System B: CDC XGBoost</div>
+          <div>AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>AI Diabetes Risk Prediction Results</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <!-- Empty State Prompt -->
+        <div id="resultsEmptyState" class="card" style="display: none; text-align: center; padding: 60px 24px;">
+          <div style="font-size: 3rem; margin-bottom: 16px;">📋</div>
+          <h2 style="margin-bottom: 10px;">No Active Risk Assessment Found</h2>
+          <p style="max-width: 480px; margin: 0 auto 24px;">Please complete the clinical screening questionnaire first to generate an AI risk prediction.</p>
+          <a href="/assessment" class="btn btn-primary" style="display: inline-flex;">
+            <i data-lucide="arrow-right"></i> Complete Screening Questionnaire
+          </a>
+        </div>
+
+        <!-- Main Results Content -->
+        <div id="resultsMainContent">
+          <!-- Header Banner -->
+          <div class="header-banner">
+            <div>
+              <h1>📊 AI Diabetes Risk Prediction Results</h1>
+              <p>Algorithmic risk evaluation generated by the DiaPredict-X champion Random Forest model.</p>
+            </div>
+            <div class="clinical-badge">Screening Likelihood</div>
+          </div>
+
+          <!-- Gauge and Stratification Columns -->
+          <div class="grid-col-13-17" style="margin-bottom: 28px;">
+            <!-- Gauge Card -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+              <div id="gaugeChartContainer" style="width: 100%;"></div>
+            </div>
+
+            <!-- Stratification Card -->
+            <div>
+              <div id="stratificationDetails"></div>
+
+              <div class="card">
+                <h4 style="margin-bottom: 12px; color: var(--dark-blue); display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="check-square" style="color:var(--primary-blue)"></i>
+                  Primary Action Next Steps
+                </h4>
+                <ul style="padding-left: 20px; line-height: 1.8; color: var(--text-primary); font-size: 0.92rem;">
+                  <li><strong>Confirmatory Lab Assays:</strong> Request Fasting Blood Glucose (FBG) or Glycated Hemoglobin (HbA1c) from your physician.</li>
+                  <li><strong>Inspect Feature Attribution:</strong> Review the exact symptom weights in the <strong>Explainable AI</strong> module.</li>
+                  <li><strong>Simulate Scenarios:</strong> Explore how alternate symptoms alter model risk in the <strong>What-If Simulator</strong>.</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Action Bar -->
+          <h4 style="margin-bottom: 14px; color: var(--dark-blue);">🔍 Explore In-Depth Analysis:</h4>
+          <div class="grid-3" style="margin-bottom: 28px;">
+            <a href="/explainability" class="btn btn-primary" style="padding: 14px;">
+              <i data-lucide="activity"></i> View SHAP &amp; LIME Explanations &rarr;
+            </a>
+            <a href="/simulator" class="btn btn-outline" style="padding: 14px;">
+              <i data-lucide="sliders"></i> Launch What-If Simulator &rarr;
+            </a>
+            <a href="/recommendations" class="btn btn-outline" style="padding: 14px;">
+              <i data-lucide="lightbulb"></i> View Prevention Guidance &rarr;
+            </a>
+          </div>
+
+          <!-- Submitted Responses Review -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+              <h3><i data-lucide="file-text" style="color:var(--primary-blue)"></i> Review Submitted Patient Questionnaire Responses</h3>
+            </div>
+            <div id="responsesSummaryGrid" class="grid-4" style="gap: 10px;"></div>
+          </div>
+
+          <!-- Non-Diagnostic Notice -->
+          <div class="disclaimer-warning">
+            <strong>Non-Diagnostic Notice:</strong> DiaPredict-X estimates statistical risk based on questionnaire responses. It cannot confirm or rule out diabetes mellitus. Never make medication, insulin, or dietary decisions without direct clinical consultation with a licensed healthcare provider.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/results.js"></script>
+</body>
+</html>
+

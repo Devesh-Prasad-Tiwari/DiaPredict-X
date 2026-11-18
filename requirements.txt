@@ -1,0 +1,30 @@
+# DiaPredict-X: Dependencies & Environment Specifications
+
+# Web Framework & ASGI Server
+fastapi>=0.110.0
+uvicorn>=0.27.0
+pydantic>=2.0.0
+starlette>=0.36.0
+
+# Machine Learning & Scientific Computing
+scikit-learn>=1.4.0
+xgboost>=2.0.0
+imbalanced-learn>=0.12.0
+pandas>=2.1.0
+numpy>=1.26.0
+scipy>=1.11.0
+joblib>=1.3.0
+
+# Explainable Artificial Intelligence (XAI)
+shap>=0.44.0
+lime>=0.2.0
+
+# Visualization & Plotting
+plotly>=5.18.0
+matplotlib>=3.8.0
+seaborn>=0.13.0
+
+# Testing & Verification Framework
+pytest>=8.0.0
+requests>=2.31.0
+selenium>=4.15.0

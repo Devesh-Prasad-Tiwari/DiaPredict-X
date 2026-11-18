@@ -1,0 +1,26 @@
+================================================================================
+DIAPREDICT-X: CDC LEAKAGE-SAFE TRAIN-TEST SPLIT AUDIT REPORT
+================================================================================
+
+  - Splitting Algorithm: StratifiedGroupKFold
+  - Total Folds Configured: 5
+  - Held-out Test Fold: 0
+  - Random Seed: 42
+
+  TRAIN SET (80% Partition):
+    - Record Count: 202,943 (80.0%)
+    - Unique Groups: 182,332
+    - Class 0 (No Diabetes): 174,667 (86.07%)
+    - Class 1 (Prediabetes/Diabetes): 28,276 (13.93%)
+    - Imbalance Ratio: 6.1772:1
+
+  TEST SET (20% Partition):
+    - Record Count: 50,737 (20.0%)
+    - Unique Groups: 45,576
+    - Class 0 (No Diabetes): 43,667 (86.07%)
+    - Class 1 (Prediabetes/Diabetes): 7,070 (13.93%)
+    - Imbalance Ratio: 6.1764:1
+
+  ZERO DATA LEAKAGE VERIFICATION:
+    - Overlapping Profile Groups: 0
+    - Status: 100% DISJOINT PARTITIONS (Zero Cross-Fold Contamination)

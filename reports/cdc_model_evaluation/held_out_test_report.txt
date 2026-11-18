@@ -1,0 +1,38 @@
+DIAPREDICT-X (CDC): HELD-OUT TEST EVALUATION REPORT
+================================================================================
+Evaluation Protocol: Evaluated strictly once on the held-out partition cdc_test.csv
+Held-Out Cohort Size: 50,737 records
+Negative (0): 43,667 (86.07%)
+Positive (1): 7,070 (13.93%)
+Champion Architecture: XGBoost
+
+1. PERFORMANCE AT STANDARD THRESHOLD (0.50):
+  Accuracy            : 0.8667
+  Recall              : 0.1413
+  Precision           : 0.5901
+  Specificity         : 0.9841
+  F1-score            : 0.2280
+  Balanced_Accuracy   : 0.5627
+  ROC-AUC             : 0.8315
+  PR-AUC              : 0.4360
+  Brier_Score         : 0.0963
+  Confusion Matrix: TN=42,973, FP=694, FN=6,071, TP=999
+
+2. PERFORMANCE AT OPTIMAL CV THRESHOLD (0.1450):
+  Accuracy            : 0.7318
+  Recall              : 0.7782
+  Precision           : 0.3136
+  Specificity         : 0.7242
+  F1-score            : 0.4471
+  Balanced_Accuracy   : 0.7512
+  Confusion Matrix: TN=31,625, FP=12,042, FN=1,568, TP=5,502
+
+3. LEAKAGE AUDIT VERIFICATION:
+  - Zero training groups leaked into held-out test partition.
+  - Threshold selected strictly from training cross-validation folds.
+  - No feature selection, imputation, or scaling fitted on the test partition.
+
+4. GENERATED HELD-OUT VISUALIZATIONS:
+  - 08_held_out_test_confusion_matrices.png
+  - 09_held_out_test_roc_pr_curves.png
+  - 10_held_out_test_calibration.png

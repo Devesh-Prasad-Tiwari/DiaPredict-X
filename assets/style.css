@@ -1,0 +1,144 @@
+/* DiaPredict-X Healthcare Analytics Dashboard Theme */
+
+:root {
+    --primary: #1a365d;
+    --primary-light: #2b6cb0;
+    --accent: #319795;
+    --success: #38a169;
+    --warning: #dd6b20;
+    --danger: #e53e3e;
+    --bg-card: #ffffff;
+    --border-color: #e2e8f0;
+    --text-primary: #2d3748;
+    --text-secondary: #718096;
+}
+
+/* Header Banner */
+.header-banner {
+    background: linear-gradient(135deg, #1a365d 0%, #2b6cb0 100%);
+    color: white;
+    padding: 24px 30px;
+    border-radius: 12px;
+    margin-bottom: 25px;
+    box-shadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+}
+
+.header-banner h1 {
+    color: white !important;
+    font-size: 2.2rem;
+    font-weight: 700;
+    margin-bottom: 8px;
+}
+
+.header-banner p {
+    color: #e2e8f0;
+    font-size: 1.05rem;
+    margin: 0;
+}
+
+/* Metric / Dashboard Card */
+.metric-card {
+    background: var(--bg-card);
+    border: 1px solid var(--border-color);
+    border-radius: 10px;
+    padding: 20px;
+    box-shadow: 0 2px 4px rgba(0,0,0,0.04);
+    transition: transform 0.2s ease, box-shadow 0.2s ease;
+    margin-bottom: 16px;
+}
+
+.metric-card:hover {
+    transform: translateY(-2px);
+    box-shadow: 0 4px 12px rgba(0,0,0,0.08);
+}
+
+.metric-card h3 {
+    font-size: 1.15rem;
+    font-weight: 600;
+    color: var(--primary);
+    margin-bottom: 10px;
+}
+
+.metric-card p {
+    color: var(--text-secondary);
+    font-size: 0.95rem;
+    line-height: 1.5;
+}
+
+/* Risk Badges */
+.risk-badge-high {
+    background-color: #fff5f5;
+    border: 1px solid #feb2b2;
+    color: #c53030;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-block;
+}
+
+.risk-badge-low {
+    background-color: #f0fff4;
+    border: 1px solid #9ae6b4;
+    color: #276749;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-block;
+}
+
+.risk-badge-mod {
+    background-color: #fffaf0;
+    border: 1px solid #fbd38d;
+    color: #c05621;
+    padding: 6px 14px;
+    border-radius: 20px;
+    font-weight: 700;
+    font-size: 0.9rem;
+    display: inline-block;
+}
+
+/* Disclaimer Callout Box */
+.disclaimer-box {
+    background-color: #f7fafc;
+    border-left: 4px solid #4a5568;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    color: #4a5568;
+    font-size: 0.88rem;
+    line-height: 1.5;
+}
+
+.disclaimer-warning {
+    background-color: #fffaf0;
+    border-left: 4px solid #dd6b20;
+    padding: 14px 18px;
+    border-radius: 0 8px 8px 0;
+    margin: 20px 0;
+    color: #7b341e;
+    font-size: 0.9rem;
+    font-weight: 500;
+    line-height: 1.5;
+}
+
+/* Feature contribution tags */
+.tag-risk-inc {
+    background-color: #fed7d7;
+    color: #9b2c2c;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+
+.tag-risk-dec {
+    background-color: #c6f6d5;
+    color: #22543d;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-weight: 600;
+    font-size: 0.85rem;
+}
+

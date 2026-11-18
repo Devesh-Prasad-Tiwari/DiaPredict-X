@@ -1,0 +1,98 @@
+/*
+ * DiaPredict-X: Responsive Layout & Mobile Styles
+ * File: frontend/css/responsive.css
+ */
+
+/* Overlay backdrop for mobile sidebar */
+.sidebar-overlay {
+  display: none;
+  position: fixed;
+  top: 0;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  background: rgba(13, 43, 69, 0.4);
+  z-index: 95;
+}
+
+/* Tablet (1024px and below) */
+@media (max-width: 1024px) {
+  .grid-4 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-3 {
+    grid-template-columns: repeat(2, 1fr);
+  }
+
+  .grid-col-1-2,
+  .grid-col-13-17,
+  .grid-col-14-10 {
+    grid-template-columns: 1fr;
+  }
+
+  .content-container {
+    padding: 24px;
+  }
+}
+
+/* Mobile Devices (768px and below) */
+@media (max-width: 768px) {
+  :root {
+    --sidebar-width: 280px;
+  }
+
+  .menu-toggle {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .app-sidebar {
+    transform: translateX(-100%);
+    box-shadow: var(--shadow-lg);
+  }
+
+  .app-sidebar.open {
+    transform: translateX(0);
+  }
+
+  .sidebar-overlay.active {
+    display: block;
+  }
+
+  .app-main {
+    margin-left: 0;
+    width: 100vw;
+  }
+
+  .app-topbar {
+    padding: 0 16px;
+  }
+
+  .content-container {
+    padding: 16px;
+  }
+
+  .header-banner {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 16px;
+    padding: 20px;
+  }
+
+  .header-banner h1 {
+    font-size: 1.5rem;
+  }
+
+  .grid-2,
+  .grid-3,
+  .grid-4 {
+    grid-template-columns: 1fr;
+  }
+
+  .session-indicator span {
+    display: none;
+  }
+}
+

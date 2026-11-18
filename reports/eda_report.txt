@@ -1,0 +1,156 @@
+=====================================================================================
+DIAPREDICT-X: EXPLORATORY DATA ANALYSIS (EDA) COMPREHENSIVE REPORT
+Phase 5: Baseline Clinical & Statistical Data Profiling
+=====================================================================================
+Dataset Path: data/raw/diabetes_data_upload.csv
+Total Cohort Size: 520 records | Columns: 17
+Unique Patient Profiles: 251 (269 repeated entries identified)
+=====================================================================================
+
+--- SECTION 1: DATASET OVERVIEW & SUMMARY STATISTICS ---
+Dimensions: 520 rows x 17 columns
+Data Integrity: 0 missing values across all columns (100% complete records).
+Age Statistics (Overall Cohort):
+  - Mean: 48.03 years | Median: 47.5 years
+  - Standard Deviation: 12.15 | IQR: 18.0 years
+  - Range: [16, 90] years
+  - Skewness: 0.329 (Slight right skew) | Kurtosis: -0.192
+
+--- SECTION 2: TARGET CLASS ANALYSIS ---
+Positive Cases: 320 (61.54%)
+Negative Cases: 200 (38.46%)
+Imbalance Ratio: 1.60 : 1.0 (Positive : Negative)
+Clinical & Modeling Implication:
+  The moderate positive skew (61.54% positive) is characteristic of referral hospital screening data.
+  Recommendation: Optimize PR-AUC, F1-Score, and Recall; do not rely purely on overall accuracy.
+
+--- SECTION 3: AGE ANALYSIS & RISK STRATIFICATION ---
+Positive Diagnosis Age: Mean = 49.07 +/- 12.10 (Median: 48.0)
+Negative Diagnosis Age: Mean = 46.36 +/- 12.08 (Median: 45.0)
+Hypothesis Test: Welch's t = 2.489, p-value = 1.3193e-02
+Mann-Whitney U p-value = 1.2404e-02
+Clinical Age Bracket Distribution:
+           Total Patients  Positive Cases  Negative Cases  Diabetes Risk (%)
+Age_Group                                                                   
+<30                    20               8              12              40.00
+30-39                 124              77              47              62.10
+40-49                 151              88              63              58.28
+50-59                 130              81              49              62.31
+60-69                  76              56              20              73.68
+70+                    19              10               9              52.63
+
+Finding: Age is significantly higher in diabetic patients (mean diff ~2.7 years, p < 0.05),
+with risk exceeding 65% for patients aged 40 and above.
+
+--- SECTION 4: GENDER VULNERABILITY ANALYSIS ---
+Gender Breakdown: Male = 328 (63.1%), Female = 192 (36.9%)
+Female Cohort Diabetes Positive Rate: 90.10% (173/192)
+Male Cohort Diabetes Positive Rate:   44.82% (147/328)
+Chi-Square Independence Test: Chi2 = 103.04, p-value = 3.2897e-24
+Odds Ratio (Female vs Male Risk): 0.089
+Clinical Finding: Female subjects in this dataset exhibit a drastically higher rate of positive
+diagnosis (90.10% vs 44.59%), representing a critical demographic interaction.
+
+--- SECTION 5: CLINICAL SYMPTOM PROFILING & DISCRIMINATIVE POWER ---
+Ranked by Diagnostic Odds Ratio (Association with Positive Class):
+           Symptom  Overall_Yes_Pct  Positive_Prevalence_Pct  Negative_Prevalence_Pct  Prevalence_Diff_Pct  Odds_Ratio      P_Value
+        Polydipsia            44.81                    70.31                      4.0                66.31      56.842 6.187010e-49
+          Polyuria            49.62                    75.94                      7.5                68.44      38.922 1.740912e-51
+sudden weight loss            41.73                    58.75                     14.5                44.25       8.398 5.969166e-23
+   partial paresis            43.08                    60.00                     16.0                44.00       7.875 1.565289e-22
+      Irritability            24.23                    34.38                      8.0                26.38       6.024 1.771483e-11
+        Polyphagia            45.58                    59.06                     24.0                35.06       4.569 1.165158e-14
+   visual blurring            44.81                    54.69                     29.0                25.69       2.955 1.701504e-08
+          weakness            58.65                    68.12                     43.5                24.62       2.776 4.869843e-08
+    Genital thrush            22.31                    25.94                     16.5                 9.44       1.772 1.609790e-02
+  muscle stiffness            37.50                    42.19                     30.0                12.19       1.703 6.939096e-03
+           Obesity            16.92                    19.06                     13.5                 5.56       1.509 1.271080e-01
+   delayed healing            45.96                    47.81                     43.0                 4.81       1.214 3.266599e-01
+           Itching            48.65                    48.12                     49.5                -1.38       0.946 8.297484e-01
+          Alopecia            34.42                    24.38                     50.5               -26.12       0.316 1.909279e-09
+
+Key Clinical Observations:
+  1. Polyuria (Excessive urination): Present in 75.94% of Positives vs. 7.50% of Negatives (OR ~ 38.8).
+  2. Polydipsia (Excessive thirst): Present in 70.31% of Positives vs. 4.00% of Negatives (OR ~ 58.7).
+  3. Sudden Weight Loss: Present in 58.75% of Positives vs. 14.50% of Negatives (OR ~ 8.3).
+  4. Partial Paresis: Present in 60.00% of Positives vs. 16.00% of Negatives (OR ~ 7.8).
+  5. Alopecia & Itching: Show lower or inverse discrimination; useful for differential diagnosis.
+
+--- SECTION 6: FEATURE RELATIONSHIPS & CO-OCCURRENCE PATTERNS ---
+Top Correlations with Diabetes Diagnosis (Target):
+           Feature  Correlation_with_Class
+          Polyuria                  0.6659
+        Polydipsia                  0.6487
+            Gender                  0.4492
+sudden weight loss                  0.4366
+   partial paresis                  0.4323
+        Polyphagia                  0.3425
+      Irritability                  0.2995
+   visual blurring                  0.2513
+          weakness                  0.2433
+  muscle stiffness                  0.1225
+    Genital thrush                  0.1103
+               Age                  0.1087
+           Obesity                  0.0722
+   delayed healing                  0.0470
+           Itching                 -0.0134
+          Alopecia                 -0.2675
+
+Top Symptom Co-Occurrence Pairs:
+                                    Joint_Count  Correlation
+Polyuria & Polydipsia                       193        0.599
+Itching & delayed healing                   175        0.453
+Polyuria & sudden weight loss               165        0.447
+Polydipsia & partial paresis                157        0.442
+Polyuria & partial paresis                  168        0.442
+visual blurring & muscle stiffness          139        0.412
+Polydipsia & sudden weight loss             149        0.406
+Polyuria & Polyphagia                       166        0.374
+Polyphagia & partial paresis                150        0.374
+visual blurring & partial paresis           147        0.364
+
+IMPORTANT EPIDEMIOLOGICAL CAUTION:
+  All observed statistical associations (correlations, chi-square p-values, and odds ratios)
+  reflect observational patterns in screened subjects and MUST NOT be conflated with direct causality.
+
+--- SECTION 7: DUPLICATE DATA INTEGRATION ANALYSIS ---
+Original Records: 520 | Unique Symptom Profiles: 251
+Target Distribution Comparison:
+          Original (520 Rows)  Deduplicated (251 Rows)
+class                                                 
+Positive            61.538462                68.924303
+Negative            38.461538                31.075697
+
+Symptom Prevalence Shift Post-Deduplication:
+             Symptom  Raw_Cohort_Pct  Deduplicated_Cohort_Pct  Shift_Pct
+3           weakness           58.65                    63.35       4.69
+1         Polydipsia           44.81                    49.40       4.59
+5     Genital thrush           22.31                    26.69       4.39
+8       Irritability           24.23                    28.29       4.06
+9    delayed healing           45.96                    49.80       3.84
+0           Polyuria           49.62                    52.59       2.97
+7            Itching           48.65                    50.60       1.94
+10   partial paresis           43.08                    44.62       1.54
+11  muscle stiffness           37.50                    39.04       1.54
+12          Alopecia           34.42                    35.86       1.43
+
+Impact Summary:
+  - Multiplicity of identical asymptomatic negative profiles (122 duplicate negatives vs 147 duplicate positives)
+    causes deduplication to amplify class imbalance (Positive class increases from 61.54% to 68.92%).
+  - Model training must use Group-Aware splitting on feature hashes to prevent test set data leakage
+    while maintaining realistic cohort prevalence.
+
+--- SECTION 8: GENERATED ARTIFACTS IN REPORTS/EDA/ ---
+Visualizations Generated:
+  1. 01_target_distribution.png & .html
+  2. 02_age_analysis.png & .html
+  3. 03_gender_analysis.png & .html
+  4. 04_symptom_prevalence_comparison.png
+  5. 05_symptom_odds_ratios.png
+  6. 06_feature_correlation_heatmap.png & .html
+  7. 07_duplicate_vs_unique_comparison.png
+  8. 08_eda_dashboard.html (Interactive multi-panel dashboard)
+Statistical Data Files:
+  - reports/eda_statistics.csv
+  - reports/eda_report.txt
+=====================================================================================

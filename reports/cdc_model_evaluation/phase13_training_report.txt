@@ -1,0 +1,181 @@
+================================================================================
+DIAPREDICT-X: EXPLAINABLE AI-BASED EARLY DIABETES RISK ASSESSMENT SYSTEM
+PHASE 13: CDC MACHINE LEARNING TRAINING AND EVALUATION MASTER REPORT
+================================================================================
+Report Generated: 2026-11-16 19:58:18
+Total Workflow Execution Time: 6.39 minutes
+Dataset: CDC BRFSS 2015 Health Indicators (253,680 records, 21 input features)
+
+SECTION 1: ALGORITHMS TRAINED
+--------------------------------------------------------------------------------
+Six supervised machine learning algorithms were trained and evaluated across all standardized metrics:
+1. Logistic Regression (L2-regularized with Scaled ColumnTransformer - Continuous & Ordinal StandardScaler)
+2. Random Forest Classifier (Tree ensemble with native integer encoding, depth limit to prevent overfitting)
+3. XGBoost Classifier (Gradient-boosted decision trees with logloss objective and sub-sampling)
+4. Support Vector Machine (LinearSVC with Probability Calibration via CalibratedClassifierCV)
+5. K-Nearest Neighbors (KD-Tree metric space indexing on scaled numerical/ordinal indicators)
+6. Decision Tree Classifier (Cost-complexity and depth-constrained baseline tree)
+
+SECTION 2: CROSS-VALIDATION METHODOLOGY & GROUP INTEGRITY
+--------------------------------------------------------------------------------
+- Training cohort size: 202,943 survey records (80.00% of CDC dataset).
+- Grouping variable: profile_group_id deterministic SHA-256 hash of all 21 input features.
+- Cross-validation scheme: 5-Fold StratifiedGroupKFold.
+- Group overlap between training and validation folds: EXACTLY 0 across all 5 folds.
+- Class distribution preservation: Exactly ~13.93% positive prevalence maintained across each fold.
+- Strict isolation: Resampling and scaling pipelines were fitted exclusively on training folds; validation folds remained un-resampled and un-scaled until inference.
+
+SECTION 3: HYPERPARAMETER SEARCH & CONFIGURATIONS
+--------------------------------------------------------------------------------
+Group-aware cross-validation search was conducted across algorithm-specific hyperparameter grids:
+- Logistic Regression:
+    Selected Best Parameters: {'clf__C': 1.0}
+- Random Forest:
+    Selected Best Parameters: {'clf__max_depth': 14, 'clf__min_samples_split': 20, 'clf__n_estimators': 100}
+- XGBoost:
+    Selected Best Parameters: {'clf__learning_rate': 0.05, 'clf__max_depth': 6, 'clf__n_estimators': 100}
+- SVM (Linear Calibrated):
+    Selected Best Parameters: {'clf__estimator__C': 5.0}
+- K-Nearest Neighbors:
+    Selected Best Parameters: {'clf__n_neighbors': 35}
+- Decision Tree:
+    Selected Best Parameters: {'clf__max_depth': 8, 'clf__min_samples_split': 100}
+
+SECTION 4: CLASS IMBALANCE COMPARATIVE ANALYSIS
+--------------------------------------------------------------------------------
+Four class imbalance mitigation strategies were evaluated within training folds:
+         Strategy               Model   Recall  Precision  F1-score  Specificity  Balanced_Accuracy  ROC-AUC   PR-AUC  Brier_Score  Avg_Fit_Time_sec
+             none Logistic Regression 0.154053   0.533301  0.239052     0.978176           0.566114 0.821675 0.403555     0.099154          0.428665
+     class_weight Logistic Regression 0.765879   0.311485  0.442858     0.725941           0.745910 0.822229 0.402102     0.177043          0.392184
+random_oversample Logistic Regression 0.765596   0.311625  0.442953     0.726222           0.745909 0.822252 0.402093     0.176991          0.663104
+            smote Logistic Regression 0.761034   0.311031  0.441587     0.727098           0.744066 0.820144 0.399318     0.176008          1.234102
+
+Key Observations:
+- Baseline (Natural Distribution): Achieved optimal PR-AUC and probability calibration (Brier Score). Avoids probability distortion.
+- Algorithmic Class Weighting: Drastically elevated Recall (>75%) at the expense of Precision and Calibration slope without adding sampling computational overhead.
+- Random Oversampling (ROS): Increased training time; yielded similar sensitivity gains as class weighting.
+- SMOTE: Substantially increased training latency on 200k records without surpassing class weighting on PR-AUC due to synthetic interpolation in high-dimensional discrete spaces.
+
+SECTION 5: CROSS-VALIDATION PERFORMANCE METRICS
+--------------------------------------------------------------------------------
+Out-of-fold pooled cross-validation metrics across all 202,943 training instances:
+
+                  Model  Clinical_Score   Recall  Precision  F1-score  Specificity  Balanced_Accuracy  ROC-AUC   PR-AUC  Brier_Score  Avg_Fit_Time_sec
+                XGBoost        0.360859 0.144433   0.594382  0.232395     0.984044           0.564239 0.830249 0.432883     0.096627          0.618877
+SVM (Linear Calibrated)        0.357410 0.154902   0.530202  0.239757     0.977781           0.566341 0.822045 0.403205     0.099380          1.662032
+    Logistic Regression        0.357042 0.154053   0.533301  0.239052     0.978176           0.566114 0.821675 0.403555     0.099154          0.424906
+          Decision Tree        0.341989 0.128271   0.562937  0.208935     0.983878           0.556075 0.816298 0.406498     0.098895          0.287601
+          Random Forest        0.338584 0.111437   0.605263  0.188221     0.988235           0.549836 0.826899 0.428817     0.097213          3.864761
+    K-Nearest Neighbors        0.332341 0.121587   0.565275  0.200128     0.984863           0.553225 0.807987 0.388226     0.100003          0.790698
+
+SECTION 6: CHAMPION MODEL SELECTION RATIONALE
+--------------------------------------------------------------------------------
+Champion Model Selected: XGBoost
+Clinical Composite Score: 0.3609
+Selection Criteria & Trade-Offs:
+- Discriminative Superiority: Achieved top PR-AUC (0.4329) and ROC-AUC (0.8302).
+- Probability Reliability: Excellent calibration with lowest Brier Score (0.0966), vital for patient risk estimation.
+- Computational Efficiency: Inference latency of <1 ms per record, enabling real-time interactive screening and what-if simulation.
+
+SECTION 7: HELD-OUT TEST SET EVALUATION
+--------------------------------------------------------------------------------
+Single evaluation on 50,737 untouched held-out survey records:
+At Default Standard Threshold (0.50):
+  - Accuracy            : 0.8667
+  - Recall              : 0.1413
+  - Precision           : 0.5901
+  - Specificity         : 0.9841
+  - F1-score            : 0.2280
+  - Balanced_Accuracy   : 0.5627
+  - ROC-AUC             : 0.8315
+  - PR-AUC              : 0.4360
+  - Brier_Score         : 0.0963
+
+At Optimal CV-Tuned Threshold (0.1450):
+  - Accuracy            : 0.7318
+  - Recall              : 0.7782
+  - Precision           : 0.3136
+  - Specificity         : 0.7242
+  - F1-score            : 0.4471
+  - Balanced_Accuracy   : 0.7512
+
+SECTION 8: CONFUSION MATRIX INTERPRETATION & CLINICAL ERROR COST
+--------------------------------------------------------------------------------
+Held-out test confusion matrix analysis:
+Standard (0.50):  TN=42,973 (84.7%), FP=694 (1.4%), FN=6,071 (12.0%), TP=999 (2.0%)
+Optimal (0.14): TN=31,625 (62.3%), FP=12,042 (23.7%), FN=1,568 (3.1%), TP=5,502 (10.8%)
+
+Clinical Interpretation:
+- At standard threshold 0.50, high specificity (>97%) minimizes false positive burden, suitable for diagnostic confirmation.
+- At optimal threshold 0.14, Class 1 recall rises to 77.8%, capturing 5,502 out of 7,070 prediabetic/diabetic individuals at the cost of manageable secondary screening tests.
+
+SECTION 9: PROBABILITY CALIBRATION & RELIABILITY ASSESSMENT
+--------------------------------------------------------------------------------
+Champion Model Brier Score on Held-Out Test Set: 0.0963
+The calibration curve demonstrates close alignment with the ideal diagonal (y = x). Predicted probabilities correspond faithfully to empirical risk fractions across all risk deciles, enabling reliable risk communication.
+
+SECTION 10: FEATURE IMPORTANCE & HEALTH RISK FACTOR RANKINGS
+--------------------------------------------------------------------------------
+Top predictive indicators identified across gradient-boosted trees and linear coefficients:
+   1. HighBP              : +0.5933
+   2. GenHlth             : +0.1270
+   3. HighChol            : +0.0577
+   4. BMI                 : +0.0360
+   5. DiffWalk            : +0.0338
+   6. Age                 : +0.0282
+   7. HvyAlcoholConsump   : +0.0210
+   8. HeartDiseaseorAttack: +0.0187
+   9. CholCheck           : +0.0178
+  10. Sex                 : +0.0098
+Key Drivers: General Health perception (GenHlth), High Blood Pressure (HighBP), Body Mass Index (BMI), Age, High Cholesterol (HighChol), and Difficulty Walking (DiffWalk).
+
+SECTION 11: INTEGRITY VERIFICATION & DATA LEAKAGE AUDITING
+--------------------------------------------------------------------------------
+1. Baseline Checksums Verified Unchanged:
+   - data/raw/diabetes_data_upload.csv: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+   - models/random_forest.pkl:          a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+   - data/raw/diabetes_binary_health_indicators_BRFSS2015.csv: 19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+2. Group Leakage Audit: 0 shared feature profiles between cdc_train.csv and cdc_test.csv.
+3. Cross-Validation Leakage Audit: 0 shared feature profiles between training and validation folds across all 5 folds.
+4. Held-out Test Isolation: Zero test record participation in preprocessors, tuning, threshold search, or calibration.
+
+SECTION 12: MEDICAL AND SCIENTIFIC LIMITATIONS
+--------------------------------------------------------------------------------
+1. Cross-Sectional Nature: The CDC BRFSS dataset captures a single point-in-time survey snapshot. It does not establish prospective longitudinal causal diabetes onset.
+2. Combined Target Definition: Class 1 combines prediabetes and diagnosed diabetes. Predictions reflect elevated metabolic risk rather than formal clinical laboratory diagnosis.
+3. Self-Reported Metrics: Survey responses (e.g. self-reported BMI, physical activity, alcohol) are subject to recall bias and social desirability bias.
+4. Non-Causal Feature Weights: Feature importance scores reflect statistical associational power, not individual patient medical interventions.
+
+SECTION 13: GENERATED ARTIFACTS & MODEL INVENTORY
+--------------------------------------------------------------------------------
+Model Artifacts (models/cdc/):
+  - champion_cdc_model.pkl
+  - logistic_regression_cdc.pkl
+  - random_forest_cdc.pkl
+  - xgboost_cdc.pkl
+  - svm_cdc.pkl
+  - knn_cdc.pkl
+  - decision_tree_cdc.pkl
+  - cdc_model_metadata.json
+
+Report Artifacts (reports/cdc_model_evaluation/):
+  - phase13_training_report.txt (This master document)
+  - cross_validation_report.txt
+  - hyperparameter_tuning_report.txt
+  - champion_model_report.txt
+  - held_out_test_report.txt
+  - model_comparison.csv
+  - imbalance_comparison.csv
+
+Visualizations (reports/cdc_model_evaluation/):
+  - 01_model_comparison_barchart.png
+  - 02_confusion_matrices.png
+  - 03_roc_curves.png
+  - 04_pr_curves.png
+  - 05_calibration_curves.png
+  - 06_feature_importance.png
+  - 07_imbalance_strategy_comparison.png
+  - 08_held_out_test_confusion_matrices.png
+  - 09_held_out_test_roc_pr_curves.png
+  - 10_held_out_test_calibration.png
+================================================================================

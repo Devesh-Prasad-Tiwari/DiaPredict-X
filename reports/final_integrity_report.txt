@@ -1,0 +1,94 @@
+================================================================================
+DIAPREDICT-X: FINAL ASSET INTEGRITY & PRESERVATION REPORT
+Phase 17 Final Quality Audit
+Timestamp: 2026-11-16T15:45:00Z
+================================================================================
+
+1. CRITICAL BASELINE ASSET INTEGRITY (SHA-256 VERIFICATION)
+--------------------------------------------------------------------------------
+The DiaPredict-X project enforces immutable baseline preservation. The four core
+foundational assets have been verified against their cryptographic checksums:
+
+Asset 1: Original Symptom-Based Dataset (520 Records)
+  Path:     data/raw/diabetes_data_upload.csv
+  Expected: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+  Actual:   7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+  Status:   MATCH [100% PRESERVED, UNMODIFIED]
+
+Asset 2: Original Random Forest Champion Model
+  Path:     models/random_forest.pkl
+  Expected: a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+  Actual:   a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+  Status:   MATCH [100% PRESERVED, ZERO RETRAINING]
+
+Asset 3: CDC BRFSS 2015 Health Indicators Dataset (253,680 Records)
+  Path:     data/raw/diabetes_binary_health_indicators_BRFSS2015.csv
+  Expected: 19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+  Actual:   19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+  Status:   MATCH [100% PRESERVED, UNMODIFIED]
+
+Asset 4: CDC Champion Machine Learning Model (XGBoost)
+  Path:     models/cdc/champion_cdc_model.pkl
+  Expected: efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c
+  Actual:   efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c
+  Status:   MATCH [100% PRESERVED, ZERO REPLACEMENT]
+
+OVERALL ASSET PRESERVATION VERDICT: 100% INTACT & IMMUTABLE.
+
+
+2. GROUP-AWARE PARTITIONING & DATA LEAKAGE AUDIT
+--------------------------------------------------------------------------------
+Both machine learning systems employ rigorous group-aware cross-validation to
+prevent optimistic performance bias from duplicate feature profiles:
+
+System A (520 Clinical Records):
+  - Total Raw Records:           520
+  - Unique Profile Hashes:       251
+  - Identical Symptom Profiles:  269
+  - Splitting Scheme:            5-Fold StratifiedGroupKFold on Profile Hashes
+  - Cross-Fold Profile Leakage:  0.000% (Zero shared hashes between train and val)
+  - Preprocessing Isolation:     Encoders fitted strictly inside CV folds.
+
+System B (253,680 CDC Records):
+  - Total Survey Records:        253,680
+  - Unique Profile Fingerprints: 229,474
+  - Duplicate Profiles:          24,206
+  - Splitting Scheme:            GroupShuffleSplit (80.0% train / 20.0% test)
+  - Training Partition:          202,943 records (data/processed/cdc/cdc_train.csv)
+  - Held-Out Test Partition:     50,737 records (data/processed/cdc/cdc_test.csv)
+  - Train-Test Profile Leakage:  0.000% (Zero profile overlap)
+  - Scaling & Transformation:    Fitted strictly on train split; transformed test.
+
+OVERALL DATA LEAKAGE AUDIT VERDICT: ZERO LEAKAGE DETECTED.
+
+
+3. DATABASE ISOLATION & INTEGRITY AUDIT
+--------------------------------------------------------------------------------
+Database File: data/assessment_history.db (SQLite 3.x)
+
+Table 1: assessment_history (System A Symptom Screening)
+  - Total Persistent Records:    68
+  - ID Format:                   UUID4 / DIA- prefix
+  - Namespace Leakage (CDC- ID): 0 records (0.00%)
+  - JSON Integrity:              Valid JSON dictionary payloads for all rows.
+
+Table 2: cdc_assessment_history (System B Population Screening)
+  - Total Persistent Records:    102
+  - ID Format:                   CDC-YYYYMMDD-XXXXXXXX exclusively
+  - Namespace Leakage (Non-CDC): 0 records (0.00%)
+  - JSON Integrity:              Valid 21-feature JSON payloads for all rows.
+
+Zero PII Verification:
+  - Columns checked: assessment_id, created_at, inputs, probability, predictions.
+  - No personal names, IP addresses, dates of birth, emails, or SSNs are stored.
+
+OVERALL DATABASE AUDIT VERDICT: 100% ISOLATED, PRIVACY-COMPLIANT.
+
+
+4. FINAL INTEGRITY CONCLUSION
+--------------------------------------------------------------------------------
+All foundational assets, statistical splits, models, and databases satisfy the
+highest academic and software engineering standards of reproducibility and safety.
+DiaPredict-X is fully validated and certified for academic defense and submission.
+================================================================================
+

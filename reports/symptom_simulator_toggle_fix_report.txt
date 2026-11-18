@@ -1,0 +1,203 @@
+====================================================================================================
+DIAPREDICT-X: SYMPTOM SIMULATOR YES/NO TOGGLE CONTROLS BUG FIX REPORT
+Module: System A Symptom Simulator (frontend/pages/simulator.html)
+Date: 2026-11-16
+Platform: Windows (win32) -- FastAPI + Vanilla JavaScript + Selenium Edge WebDriver
+Workspace: C:\DiaPredict-X
+====================================================================================================
+
+1. ROOT CAUSE IDENTIFIED
+----------------------------------------------------------------------------------------------------
+In `frontend/js/simulator.js`, within the initialization routine `setupSimControls(initialData)`, line 66
+executed:
+    `const val = initialData[sym] ? String(initialData[sym]).capitalize() : "No";`
+
+However, `String.prototype.capitalize` is NOT a standard JavaScript method. In the existing codebase,
+`String.prototype.capitalize` had been defined only at the bottom of `frontend/js/assessment.js`
+(lines 178-180). Because `frontend/pages/simulator.html` only imports:
+    - `/static/js/api.js`
+    - `/static/js/app.js`
+    - `/static/js/simulator.js`
+`assessment.js` was never loaded on `/simulator`.
+
+Consequently:
+1. On page load, `setupSimControls` encountered `String(...).capitalize()` on the first symptom ("Polyuria").
+2. The browser threw an unhandled exception:
+   `Uncaught TypeError: String(...).capitalize is not a function` at `simulator.js:65:60`.
+3. The initialization loop crashed immediately at index 0.
+4. As a result, click event listeners (`btnNo.addEventListener` and `btnYes.addEventListener`) were NEVER
+   attached to ANY of the 14 segmented toggle buttons on the simulator page.
+5. Furthermore, subsequent setup code in `DOMContentLoaded` (including the event listener for the
+   simulation execution button `btnRunSimulation`) was aborted.
+6. In contrast, "Age" and "Gender" inputs are native HTML `<input type="number">` and `<select>` elements
+   initialized earlier in lines 48-53 before the crash, and browser native controls respond to user
+   interaction without custom JavaScript click listeners.
+
+
+2. FILES MODIFIED
+----------------------------------------------------------------------------------------------------
+1. `frontend/js/app.js`:
+   - Added global `String.prototype.capitalize` polyfill at the top of the file so that any view
+     importing `app.js` has access to safe string capitalization.
+2. `frontend/js/simulator.js`:
+   - Added `String.prototype.capitalize` polyfill at the top of the module as defense-in-depth.
+   - Refactored `setupSimControls` to use a robust `setBinaryControlState(sym, val)` helper that does
+     not rely solely on prototype methods, normalizing inputs via `toLowerCase() === "yes"`.
+   - Wired direct `click` event listeners on every `btnNo` and `btnYes` control.
+   - Added form-level event delegation on `#simulatorForm` as an additional layer of resilience.
+   - Properly managed `aria-pressed="true"` / `aria-pressed="false"` attributes for accessibility.
+   - Ensured `hiddenInput.value` updates synchronously to `"Yes"` or `"No"`.
+   - Ensured `extractSimData()` reads the exact 16 canonical features matching the Random Forest model schema.
+3. `frontend/css/dashboard.css`:
+   - Added `:focus-visible` styling to `.segment-btn` to ensure accessible keyboard focus states.
+
+
+3. DESCRIPTION OF THE FIX
+----------------------------------------------------------------------------------------------------
+- The fix restores the initialization pipeline and guarantees event listener attachment.
+- The state management function `setBinaryControlState(sym, val)`:
+  * Looks up both space-separated and underscore-separated element identifiers:
+    `document.getElementById("sim_" + sanitizedId) || document.getElementById("sim_" + sym)`
+    `document.querySelector('.segmented-control[data-field="sim_' + sym + '"], .segmented-control[data-field="sim_' + sanitizedId + '"]')`
+  * Updates the hidden input value to `"Yes"` or `"No"`.
+  * Toggles the `.active` class and `aria-pressed` state on both `.segment-btn.yes` and `.segment-btn.no`.
+- Event listeners are attached directly to each button during setup, and an event delegation listener on
+  the form captures clicks on any `.segment-btn` dynamically.
+- `extractSimData()` extracts all 14 binary symptoms alongside Age and Gender, constructing a payload
+  with canonical feature names:
+  ['Age', 'Gender', 'Polyuria', 'Polydipsia', 'sudden weight loss', 'weakness', 'Polyphagia',
+   'Genital thrush', 'visual blurring', 'Itching', 'Irritability', 'delayed healing',
+   'partial paresis', 'muscle stiffness', 'Alopecia', 'Obesity']
+
+
+4. NUMBER OF BINARY CONTROLS TESTED
+----------------------------------------------------------------------------------------------------
+Total Binary Symptom Controls Tested: 14 / 14
+
+Tested Features:
+  1. Polyuria
+  2. Polydipsia
+  3. Sudden Weight Loss (data-field: "sim_sudden weight loss", hidden id: "sim_sudden_weight_loss")
+  4. Weakness / Fatigue (data-field: "sim_weakness", hidden id: "sim_weakness")
+  5. Polyphagia
+  6. Genital Thrush (data-field: "sim_Genital thrush", hidden id: "sim_Genital_thrush")
+  7. Visual Blurring (data-field: "sim_visual blurring", hidden id: "sim_visual_blurring")
+  8. Itching / Pruritus
+  9. Irritability
+  10. Delayed Healing (data-field: "sim_delayed healing", hidden id: "sim_delayed_healing")
+  11. Partial Paresis (data-field: "sim_partial paresis", hidden id: "sim_partial_paresis")
+  12. Muscle Stiffness (data-field: "sim_muscle stiffness", hidden id: "sim_muscle_stiffness")
+  13. Alopecia
+  14. Obesity (BMI >= 30)
+
+
+5. NUMBER OF SUCCESSFUL TESTS
+----------------------------------------------------------------------------------------------------
+- Binary Toggle Component Tests:        14 / 14 PASSED (100.0%)
+- Initial State Verification:           14 / 14 PASSED (100.0%)
+- Click "Yes" -> Active & Value="Yes":  14 / 14 PASSED (100.0%)
+- Click "No" -> Active & Value="No":    14 / 14 PASSED (100.0%)
+- Toggle Switching (Yes <-> No):        14 / 14 PASSED (100.0%)
+- Age Modification (48 -> 55):           1 / 1  PASSED (100.0%)
+- Gender Selection (Female -> Male):     1 / 1  PASSED (100.0%)
+- Simulation Execution via UI Button:    1 / 1  PASSED (100.0%)
+- Automated Pytest Verification Suite:  76 / 76 PASSED (100.0%)
+
+
+6. BROWSER INTERACTION TEST RESULTS
+----------------------------------------------------------------------------------------------------
+An end-to-end browser test script (`scripts/test_symptom_simulator_toggles.py`) was executed using
+Headless Microsoft Edge WebDriver.
+
+Execution Log Summary:
+  [1/4] Testing 14 binary symptom toggle controls independently...
+    (1/14)  Polyuria            : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (2/14)  Polydipsia          : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (3/14)  sudden weight loss  : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (4/14)  weakness            : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (5/14)  Polyphagia          : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (6/14)  Genital thrush      : Initial='No'  -> YES -> NO -> YES -> NO [OK]
+    (7/14)  visual blurring     : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (8/14)  Itching             : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (9/14)  Irritability        : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (10/14) delayed healing     : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (11/14) partial paresis     : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (12/14) muscle stiffness    : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+    (13/14) Alopecia            : Initial='No'  -> YES -> NO -> YES -> NO [OK]
+    (14/14) Obesity             : Initial='Yes' -> YES -> NO -> YES -> NO [OK]
+
+  [2/4] Testing Age and Gender modifications...
+    Age modified to 55 [OK]
+    Gender modified to Male [OK]
+
+  [3/4] Configuring scenario with multiple modified symptoms (turning OFF high-risk signs)...
+    Set Polyuria = No
+    Set Polydipsia = No
+    Set sudden weight loss = No
+    Set Polyphagia = No
+    Set weakness = No
+
+  [4/4] Executing What-If simulation comparison via UI button...
+    Simulation Output:
+      Baseline Model Probability:          100.0%
+      Modified Scenario Model Probability: 2.0%
+      Difference in Predicted Probability: -98.0 percentage points
+    Differences detected:
+      Age: 48 -> 55
+      Gender: Female -> Male
+      Polyuria: Yes -> No
+      Polydipsia: Yes -> No
+      Sudden Weight Loss: Yes -> No
+      Weakness: Yes -> No
+      Polyphagia: Yes -> No
+      Visual Blurring: Yes -> No
+      Itching: Yes -> No
+      Irritability: Yes -> No
+      Delayed Healing: Yes -> No
+      Partial Paresis: Yes -> No
+      Muscle Stiffness: Yes -> No
+      Obesity: Yes -> No
+
+
+7. BACKEND PAYLOAD VERIFICATION
+----------------------------------------------------------------------------------------------------
+- Payload sent to `POST /api/simulation/run`:
+  {
+    "baseline_inputs": {
+      "Age": 48, "Gender": "Female", "Polyuria": "Yes", "Polydipsia": "Yes",
+      "sudden weight loss": "Yes", "weakness": "Yes", "Polyphagia": "Yes",
+      "Genital thrush": "No", "visual blurring": "Yes", "Itching": "Yes",
+      "Irritability": "Yes", "delayed healing": "Yes", "partial paresis": "Yes",
+      "muscle stiffness": "Yes", "Alopecia": "No", "Obesity": "Yes"
+    },
+    "modified_inputs": {
+      "Age": 55, "Gender": "Male", "Polyuria": "No", "Polydipsia": "No",
+      "sudden weight loss": "No", "weakness": "No", "Polyphagia": "No",
+      "Genital thrush": "No", "visual blurring": "No", "Itching": "No",
+      "Irritability": "No", "delayed healing": "No", "partial paresis": "No",
+      "muscle stiffness": "No", "Alopecia": "No", "Obesity": "No"
+    },
+    "save_to_history": true,
+    "notes": "What-If Simulator Interactive Run"
+  }
+- Endpoint response code: 200 OK.
+- Calculation outcome:
+  * Baseline probability: 1.0 (100.0%)
+  * Modified probability: 0.02 (2.0%)
+  * Delta: -0.98 (-98.0 percentage points)
+  * Feature shifts computed and visualized in Plotly attribution shift horizontal bar chart.
+
+
+8. SCREENSHOT LOCATION
+----------------------------------------------------------------------------------------------------
+High-resolution screenshot captured post-simulation showing active toggle states, metric cards,
+and Plotly charts:
+`reports/final_screenshots/08_symptom_simulator_fixed.png`
+
+
+9. REMAINING ISSUES
+----------------------------------------------------------------------------------------------------
+None. Zero JavaScript console errors. All 14 binary toggle controls, Age input, Gender selector,
+and What-If simulation execution are completely functional, responsive, and verified.
+====================================================================================================
+

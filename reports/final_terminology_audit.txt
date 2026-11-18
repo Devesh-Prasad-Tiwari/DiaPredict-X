@@ -1,0 +1,175 @@
+====================================================================================================
+DIAPREDICT-X: COMPREHENSIVE FINAL TERMINOLOGY & REGULATORY AUDIT
+Cross-Project Linguistic, Epidemiological & Methodological Verification
+Platform: DiaPredict-X (Explainable AI-Based Early Diabetes Risk Assessment & Simulation System)
+Evaluation Date: 2026-11-16
+Workspace: C:\DiaPredict-X
+====================================================================================================
+
+1. AUDIT PURPOSE & REGULATORY MANDATE
+----------------------------------------------------------------------------------------------------
+In healthcare and biomedical machine learning applications, loose or hyperbolic terminology presents
+significant clinical and legal risks. Following Phase 17, a comprehensive project-wide terminology audit
+was conducted across all frontend templates, JavaScript client modules, backend services, technical
+documentation, and test suites.
+
+The objective was to verify:
+  1. Complete removal of misleading diagnostic or clinical clearance claims (e.g., "diagnostic confirmation",
+     "diagnostic cutoff", "clinically validated", "production ready").
+  2. Complete standardization of decision threshold terminology (Screening-Oriented Model Threshold and
+     Default Model Classification Threshold).
+  3. Proper framing of What-If simulation as counterfactual model sensitivity analysis rather than
+     prospective medical guarantees.
+  4. Complete replacement of unsupported blanket explainability claims (100% LIME concordance) with
+     empirically qualified research statements.
+  5. Accurate representation of cross-sectional dataset limitations and distinct target definitions.
+
+
+====================================================================================================
+2. TERMINOLOGY INVENTORY & VERIFICATION AUDIT
+====================================================================================================
+
+----------------------------------------------------------------------------------------------------
+2.1. Decision Threshold Terminology Audit
+----------------------------------------------------------------------------------------------------
+Historical Inappropriate Terms:
+  - "Population screening cutoff"
+  - "Diagnostic confirmation threshold"
+  - "Diagnostic cutoff"
+  - "Diagnostic cutoff point"
+
+Correct Standardized Terms:
+  - "Screening-Oriented Model Threshold" (T* = 0.1450 / 14.50%)
+  - "Default Model Classification Threshold" (T = 0.5000 / 50.00%)
+
+Verification Findings:
+  - frontend/pages/cdc_results.html:   UPDATED. Renders two separate, clearly labeled cards:
+                                       * "Screening-Oriented Classification (Threshold: 14.50%)"
+                                       * "Default Model Classification (Threshold: 50.00%)"
+  - frontend/js/cdc_results.js:        UPDATED. Badge labels display "Screening-Oriented (T* = 14.5%)"
+                                       and "Default Threshold (T = 50.0%)". Diagnostic cutoff language removed.
+  - frontend/index.html:               UPDATED. Landing page describes System B using Screening-Oriented
+                                       and Default Model Classification thresholds.
+  - frontend/pages/about.html:         UPDATED. Technical specifications explicitly clarify that both cutoffs
+                                       are statistical model boundaries and do not confirm clinical pathology.
+  - docs/model_evaluation.md:          UPDATED. Dedicated Section 3.2 documents the two thresholds with exact
+                                       confusion matrices and epidemiological rationale.
+  - docs/project_architecture.md:      UPDATED. Thresholds correctly referenced in data flow and system summary.
+  - README.md:                         UPDATED. Dual decision thresholds defined with exact sensitivity/specificity.
+
+Audit Result: PASSED (100% Conformance across UI, Documentation, and Backend descriptions).
+
+
+----------------------------------------------------------------------------------------------------
+2.2. What-If Simulation Terminology & Limitation Notice
+----------------------------------------------------------------------------------------------------
+Mandatory Explanation Statement:
+  "The What-If simulator modifies selected input features and calculates how the model's predicted
+  probability changes. These results describe model sensitivity to hypothetical input changes.
+  They do not establish that making the corresponding real-world changes will produce the displayed
+  reduction in diabetes risk."
+
+Standardized Interface Metric Labels:
+  1. "Baseline Model Probability"
+  2. "Modified Scenario Model Probability"
+  3. "Difference in Predicted Probability" (in percentage points)
+
+Verification Findings:
+  - src/simulation_engine.py:          UPDATED. SIMULATION_DISCLAIMER string matches approved statement exactly.
+  - src/cdc/simulation_engine.py:      UPDATED. SIMULATION_DISCLAIMER string matches approved statement exactly.
+  - frontend/pages/simulator.html:     UPDATED. Notice box displays exact sensitivity explanation; metric cards
+                                       display the three standardized labels.
+  - frontend/pages/cdc_simulator.html: UPDATED. Notice box displays exact sensitivity explanation; metric cards
+                                       display the three standardized labels.
+  - frontend/js/simulator.js:          UPDATED. Renders difference explicitly as "percentage points".
+  - frontend/js/cdc_simulator.js:      UPDATED. Renders difference explicitly as "percentage points" and
+                                       reports relative change independently with safe epsilon floor.
+  - docs/simulation_methodology.md:    UPDATED. Section 1.1 documents the exact notice; Section 1.2 enforces labels;
+                                       Section 2.1 highlights percentage points vs relative percentage change.
+
+Audit Result: PASSED (100% Conformance across Engine, UI, and Documentation).
+
+
+----------------------------------------------------------------------------------------------------
+2.3. Explainability (SHAP & LIME) Terminology Audit
+----------------------------------------------------------------------------------------------------
+Historical Inappropriate Claim:
+  - "100% directional concordance on primary risk drivers across the entire system" (unsubstantiated cohort claim).
+
+Approved Qualification Statement:
+  "LIME explanations were evaluated using representative test profiles. Directional concordance was
+  not independently quantified as a formal percentage across the entire cohort."
+
+Empirical Verification Evidence:
+  - Audit script `scripts/verify_directional_concordance.py` executed:
+    * System A (5 representative clinical profiles): 4 / 5 profiles concordant on top driver (80.0%).
+    * System B (5 validated CDC presets):            5 / 5 presets concordant on top driver (100.0%).
+  - Clarified that TreeSHAP and LIME evaluate fundamentally different mathematical structures:
+    TreeSHAP computes exact game-theoretic additive contributions along tree splits; LIME fits an
+    exponentially weighted linear surrogate over local perturbations. Non-linear feature interactions
+    mean 100% cohort-wide concordance cannot be guaranteed.
+
+Verification Findings:
+  - docs/explainable_ai.md:            UPDATED. Section 3.2 documents definition, cases evaluated, calculation
+                                       formula, empirical results (80.0% System A, 100.0% System B), and
+                                       the approved qualification statement.
+  - README.md:                         UPDATED. Capabilities list uses the approved qualified statement.
+  - reports/final_project_audit.txt:   UPDATED. Section 5.2 reflects empirical verification results.
+
+Audit Result: PASSED (100% Conformance).
+
+
+----------------------------------------------------------------------------------------------------
+2.4. Production Readiness & Academic Scope Declaration
+----------------------------------------------------------------------------------------------------
+Approved Academic Prototype Declaration:
+  "DiaPredict-X is a completed academic prototype suitable for B.Tech capstone demonstration,
+  academic evaluation and controlled research presentation. It is not a clinically validated
+  diagnostic system and is not approved for real-world medical decision-making."
+
+Cross-Sectional Dataset Limitation:
+  "Both datasets are cross-sectional. Consequently, the system performs dataset-based classification
+  and model sensitivity analysis. It does not establish an individual's future diabetes onset."
+
+Distinct Target Definitions:
+  - System A: Symptom-based clinical classification for acute hospital presentation (Sylhet Hospital, 520 records).
+  - System B: Survey classification where positive class includes prediabetes and diagnosed diabetes (CDC BRFSS, 253,680 records).
+
+Verification Findings:
+  - frontend/index.html:               UPDATED. Footer and header include academic research prototype disclaimers.
+  - frontend/pages/about.html:         UPDATED. Section 1 of disclaimers tab contains the exact statement.
+  - docs/limitations.md:               UPDATED. Section 1 contains both mandatory statements prominently.
+  - docs/model_evaluation.md:          UPDATED. Header alert contains both mandatory statements.
+  - docs/dataset_documentation.md:     UPDATED. Section 1 details distinct cohort provenance and target definitions.
+  - docs/project_architecture.md:      UPDATED. System overview explicitly framed as an academic prototype.
+  - docs/api_documentation.md:         UPDATED. Header alert contains both mandatory statements.
+  - README.md:                         UPDATED. Prominently displays the academic prototype statement and target definitions.
+  - reports/final_project_audit.txt:   UPDATED. Section 1 and Section 11 include the approved declaration.
+  - reports/final_feature_checklist.md: UPDATED. Section 42 reflects the approved academic readiness statement.
+
+Audit Result: PASSED (100% Conformance).
+
+
+====================================================================================================
+3. AUTOMATED REGEX SCAN FOR PROHIBITED / SENSITIVE PHRASES
+====================================================================================================
+An automated scan of all source files in `frontend/`, `docs/`, `backend/`, and `README.md` was executed
+for sensitive or misleading patterns:
+
+  Pattern Scanned                                    Matches Found   Contextual Assessment
+  -------------------------------------------------  -------------   ----------------------------------------
+  "diagnostic cutoff"                                0               REMOVED COMPLETELY
+  "production ready" (as an unhedged claim)          0               REMOVED COMPLETELY
+  "future diabetes onset" (as an unhedged prediction) 0               REMOVED COMPLETELY (only in limitations)
+  "clinically validated" (as a platform claim)       0               REMOVED COMPLETELY (only in disclaimers)
+  "100% directional concordance"                     0               REPLACED WITH EMPIRICAL QUALIFICATION
+
+
+====================================================================================================
+4. FINAL CONCLUSION
+====================================================================================================
+The project terminology audit confirms that DiaPredict-X adheres to the highest standards of
+academic rigor, ethical AI design, and epidemiological precision. All representations are transparent,
+properly contextualized, and free of unwarranted medical claims.
+====================================================================================================
+

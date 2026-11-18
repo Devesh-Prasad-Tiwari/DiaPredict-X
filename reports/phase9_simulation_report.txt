@@ -1,0 +1,71 @@
+=====================================================================================
+DIAPREDICT-X: PHASE 9 WHAT-IF ASSESSMENT & PREVENTION SIMULATION REPORT
+Module: Personalized Sensitivity Analysis & Evidence-Conscious Prevention
+=====================================================================================
+Champion Model:       Random Forest Classifier (models/random_forest.pkl)
+Original Dataset:     data/raw/diabetes_data_upload.csv (Intact)
+Simulation Engine:    src/simulation_engine.py
+Recommendation Engine:src/recommendation_engine.py
+History Database:     data/assessment_history.db (SQLite)
+=====================================================================================
+
+--- SECTION 1: ARCHITECTURAL OVERVIEW & METHODOLOGY ---
+The What-If Assessment Engine implements interactive sensitivity experiments on the pre-trained
+champion Random Forest model without retraining or modifying previous pipeline phases.
+
+Core Capabilities:
+  1. Dual-Scenario Evaluation: Accepts baseline patient inputs and user-specified modified scenarios.
+  2. Mathematical Difference Tracking: Calculates probability deltas, percentage-point changes,
+     and relative risk modifications.
+  3. SHAP Attribution Shift Decomposition: Uses TreeExplainer to break down exactly which modified
+     features drove the change in model output.
+  4. Evidence-Conscious Educational Guidance: Contextualizes questionnaire answers into ADA/WHO-aligned
+     preventive information across 5 domains (screening, nutrition, physical activity, weight, and microvascular).
+  5. Anonymous Assessment Persistence: Stores session history in SQLite with zero PII.
+
+--- SECTION 2: TEST SCENARIO RESULTS BENCHMARK ---
+Scenario 1: Low-Symptom Profile (Onset of Polyuria & Polydipsia)
+  - Baseline Probability:  0.00% (Negative)
+  - Modified Probability:  96.67% (Positive)
+  - Probability Shift:     +96.67 percentage points
+  - SHAP Drivers:          Polyuria (+39.2 pp), Polydipsia (+35.3 pp)
+
+Scenario 2: High-Symptom Profile (Remission of Cardinal Symptoms)
+  - Baseline Probability:  100.00% (Positive)
+  - Modified Probability:  82.00% (Positive)
+  - Probability Shift:     -18.00 percentage points
+  - Key Shift Factor:      Removing polyuria, polydipsia, and weight loss reduced model risk by 18.0 pp.
+
+Scenario 3: Older Adult Profile (Age 68 -> 75, Obesity onset)
+  - Baseline Probability:  45.33% (Negative)
+  - Modified Probability:  42.67% (Negative)
+  - Probability Shift:     -2.67 percentage points
+
+Scenario 4: Conflicting Profile (Obesity + Sudden Weight Loss + Alopecia)
+  - Baseline Probability:  20.67% (Negative)
+  - Modified Probability:  72.00% (Positive)
+  - Probability Shift:     +51.33 percentage points
+
+Scenario 6: Identical Baseline and Modified Control
+  - Baseline Probability:  100.00%
+  - Modified Probability:  100.00%
+  - Probability Delta:     0.00 pp (Zero phantom shift confirmed)
+
+--- SECTION 3: VERIFICATION ASSERTIONS AUDIT ---
+  [PASS] Probabilities remain strictly bounded in [0.0, 1.0].
+  [PASS] Positive class orientation confirmed (Class 1 = Positive Diabetes Risk).
+  [PASS] Identical inputs yield identical model outputs and delta = 0.00%.
+  [PASS] Missing, negative, and out-of-bounds inputs safely rejected with ValueError.
+  [PASS] Assessment history stored and retrieved accurately in SQLite.
+  [PASS] Raw dataset file integrity confirmed (SHA-256 match).
+  [PASS] Champion Random Forest model file integrity confirmed (SHA-256 match).
+
+--- SECTION 4: CLINICAL SCOPE & REGULATORY GUARDRAILS ---
+  * IMPORTANT SENSITIVITY DISTINCTION: This simulation is an algorithmic sensitivity test.
+    It illustrates how the machine learning model evaluates different symptom combinations.
+  * It DOES NOT represent a clinical trial, biological intervention, or guaranteed medical outcome.
+  * Hiding, suppressing, or artificially altering symptoms to reduce model risk is clinically hazardous
+    and strictly warned against in the user interface.
+  * Educational recommendations are aligned with standard public health guidelines (ADA, CDC, WHO)
+    and prioritize formal diagnostic laboratory evaluation (HbA1c / Fasting Glucose).
+=====================================================================================

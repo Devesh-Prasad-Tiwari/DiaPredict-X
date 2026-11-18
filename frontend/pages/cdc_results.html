@@ -1,0 +1,241 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDC Screening Results | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Dual-Model XAI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item active">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini">
+          <div class="badge-title">CDC Champion: XGBoost</div>
+          <div>ROC-AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">253,680 CDC BRFSS Validated</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>CDC Population Screening Assessment Results</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <!-- Empty State -->
+        <div id="cdcResultsEmptyState" class="card" style="display: none; text-align: center; padding: 60px 24px;">
+          <div style="font-size: 3rem; margin-bottom: 16px;">📋</div>
+          <h2 style="margin-bottom: 10px;">No Active CDC Assessment Found</h2>
+          <p style="max-width: 480px; margin: 0 auto 24px;">Please complete the 21-parameter CDC lifestyle questionnaire first to generate an epidemiological risk screening prediction.</p>
+          <a href="/cdc/assessment" class="btn btn-primary" style="display: inline-flex; background: var(--dark-blue);">
+            <i data-lucide="arrow-right"></i> Complete CDC Questionnaire
+          </a>
+        </div>
+
+        <!-- Main Results Content -->
+        <div id="cdcResultsMainContent">
+          <!-- Banner -->
+          <div class="header-banner" style="background: linear-gradient(135deg, #0D2B45, #1E3A8A);">
+            <div>
+              <h1>📊 CDC Population Risk Screening Results</h1>
+              <p>Calibrated risk probability and dual-threshold evaluation generated by the champion XGBoost model.</p>
+            </div>
+            <div class="clinical-badge" style="background: rgba(255,255,255,0.2);">System B &bull; XGBoost</div>
+          </div>
+
+          <!-- Dual Cutoff & Probability Card Layout -->
+          <div class="grid-col-13-17" style="margin-bottom: 28px;">
+            <!-- Gauge Card -->
+            <div class="card" style="display: flex; flex-direction: column; justify-content: center; align-items: center;">
+              <div id="cdcGaugeChartContainer" style="width: 100%;"></div>
+              <div style="width: 100%; border-top: 1px solid var(--border-color); padding-top: 12px; margin-top: 6px; display: flex; justify-content: space-around; font-size: 0.78rem; text-align: center;">
+                <div>
+                  <span style="display: inline-block; width: 10px; height: 10px; background: #DCFCE7; border: 1px solid #16A34A; border-radius: 2px;"></span>
+                  <div style="color: var(--text-muted); margin-top: 2px;">Low Risk</div>
+                  <strong style="color: var(--dark-blue);">&lt; 14.5%</strong>
+                </div>
+                <div>
+                  <span style="display: inline-block; width: 10px; height: 10px; background: #FEF3C7; border: 1px solid #F59E0B; border-radius: 2px;"></span>
+                  <div style="color: var(--text-muted); margin-top: 2px;">Screening Alert (T*)</div>
+                  <strong style="color: var(--primary-blue);">&ge; 14.50%</strong>
+                </div>
+                <div>
+                  <span style="display: inline-block; width: 10px; height: 10px; background: #FEE2E2; border: 1px solid #DC2626; border-radius: 2px;"></span>
+                  <div style="color: var(--text-muted); margin-top: 2px;">Clinical Priority (T)</div>
+                  <strong style="color: #DC2626;">&ge; 50.0%</strong>
+                </div>
+              </div>
+            </div>
+
+            <!-- Risk Stratification & Dual Cutoff Details -->
+            <div>
+              <div id="cdcStratificationDetails"></div>
+
+              <!-- Dual Model Threshold Analysis Summary -->
+              <div class="card" style="margin-bottom: 16px;">
+                <h4 style="margin-bottom: 12px; color: var(--dark-blue); display: flex; align-items: center; gap: 8px;">
+                  <i data-lucide="split" style="color: var(--primary-blue);"></i>
+                  Dual Model Threshold Analysis
+                </h4>
+                <div class="grid-2" style="gap: 12px;">
+                  <!-- Card 1: Screening-Oriented Classification -->
+                  <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Screening-Oriented Classification</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--primary-blue); margin: 4px 0;">Screening-Oriented Model Threshold: T* = 14.50%</div>
+                    <div id="cdcScreeningStatusBadge"></div>
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
+                      This is a model-based decision threshold selected through the project's validation process to support a screening-oriented classification strategy (Sensitivity: 77.82%).
+                    </div>
+                  </div>
+                  <!-- Card 2: Default Model Classification -->
+                  <div style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-sm); padding: 14px;">
+                    <div style="font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700;">Default Model Classification</div>
+                    <div style="font-size: 1.15rem; font-weight: 800; color: var(--dark-blue); margin: 4px 0;">Default Model Classification Threshold: T = 50.00%</div>
+                    <div id="cdcDiagnosticStatusBadge"></div>
+                    <div style="font-size: 0.82rem; color: var(--text-secondary); margin-top: 8px; line-height: 1.4;">
+                      This is the default probability threshold used for binary classification. It does not represent a clinical diagnostic threshold or a medically validated cutoff.
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- Quick Navigation Actions -->
+          <h4 style="margin-bottom: 14px; color: var(--dark-blue);">🔍 Explore CDC Clinical Intelligence Modules:</h4>
+          <div class="grid-3" style="margin-bottom: 28px;">
+            <a href="/cdc/explainability" class="btn btn-primary" style="background: var(--dark-blue); padding: 14px;">
+              <i data-lucide="sparkles"></i> View CDC SHAP &amp; LIME &rarr;
+            </a>
+            <a href="/cdc/simulator" class="btn btn-outline" style="padding: 14px;">
+              <i data-lucide="sliders-horizontal"></i> Launch Lifestyle Simulator &rarr;
+            </a>
+            <a href="/cdc/recommendations" class="btn btn-outline" style="padding: 14px;">
+              <i data-lucide="heart-pulse"></i> 6-Domain Lifestyle Guidance &rarr;
+            </a>
+          </div>
+
+          <!-- Key Feature Attributions from Local SHAP -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+              <h3><i data-lucide="activity" style="color: var(--primary-blue);"></i> Primary Model Risk Drivers (Local SHAP Attribution)</h3>
+              <a href="/cdc/explainability" class="btn btn-outline" style="font-size: 0.8rem;">Full XAI Deep Dive &rarr;</a>
+            </div>
+            <div id="cdcTopDriversContainer" style="display: grid; grid-template-columns: repeat(auto-fit, minmax(220px, 1fr)); gap: 14px;">
+              <!-- Populated via JS -->
+            </div>
+          </div>
+
+          <!-- Review Submitted Survey Responses -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="card-header">
+              <h3><i data-lucide="list-checks" style="color: var(--primary-blue);"></i> Review Submitted CDC Survey Responses (21 Indicators)</h3>
+            </div>
+            <div id="cdcResponsesGrid" class="grid-3" style="gap: 10px;"></div>
+          </div>
+
+          <!-- Disclaimer Notice -->
+          <div class="disclaimer-warning">
+            <strong>Non-Diagnostic Research Notice:</strong> These results represent machine-learning classifications based on survey data. They do not diagnose diabetes or confirm a medical condition. Consult a qualified healthcare professional for appropriate testing and interpretation.
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/cdc_results.js"></script>
+</body>
+</html>
+

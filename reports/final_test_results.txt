@@ -1,0 +1,158 @@
+================================================================================
+DIAPREDICT-X: PHASE 17 FINAL AUTOMATED AUDIT & VERIFICATION REPORT
+Generated At: 2026-11-18T08:42:22.087609+00:00 (UTC)
+Workspace:    C:\DiaPredict-X
+Environment:  Python 3.14.6 | FastAPI 2.0.0 | scikit-learn 1.6.1 | XGBoost 2.1.4
+================================================================================
+
+================================================================================
+SECTION 1: BASELINE ASSET PRESERVATION AUDIT (SHA-256 VERIFICATION)
+================================================================================
+File:     data/raw/diabetes_data_upload.csv
+Expected: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+Actual:   7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+Status:   MATCH (VERIFIED INTACT)
+
+File:     models/random_forest.pkl
+Expected: a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+Actual:   a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+Status:   MATCH (VERIFIED INTACT)
+
+File:     data/raw/diabetes_binary_health_indicators_BRFSS2015.csv
+Expected: 19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+Actual:   19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+Status:   MATCH (VERIFIED INTACT)
+
+File:     models/cdc/champion_cdc_model.pkl
+Expected: efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c
+Actual:   efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c
+Status:   MATCH (VERIFIED INTACT)
+
+================================================================================
+SECTION 2: DATABASE & PRIVACY AUDIT (TABLE SEGREGATION)
+================================================================================
+Database Location: C:\DiaPredict-X\data\assessment_history.db
+Identified Tables: assessment_history, cdc_assessment_history
+System A Table (assessment_history):     139 records logged (Namespace leakage: 0)
+System B Table (cdc_assessment_history): 234 records logged (Namespace leakage: 0)
+Database Segregation Audit: 100% ISOLATED. ZERO NAMESPACE COLLISION.
+
+================================================================================
+SECTION 3: AUTOMATED TEST SUITE EXECUTION (PYTEST)
+================================================================================
+Execution Duration: 16.45 seconds
+Pytest Returncode:  0
+--------------------------------------------------------------------------------
+============================= test session starts =============================
+platform win32 -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0 -- C:\Users\Admin\AppData\Local\Programs\Python\Python314\python.exe
+cachedir: .pytest_cache
+rootdir: C:\DiaPredict-X
+plugins: anyio-4.15.1
+collecting ... collected 76 items
+
+tests/test_api.py::test_api_health PASSED                                [  1%]
+tests/test_api.py::test_api_metadata PASSED                              [  2%]
+tests/test_api.py::test_api_symptom_predict PASSED                       [  3%]
+tests/test_api.py::test_api_symptom_shap PASSED                          [  5%]
+tests/test_api.py::test_api_symptom_lime PASSED                          [  6%]
+tests/test_api.py::test_api_symptom_simulation PASSED                    [  7%]
+tests/test_api.py::test_api_symptom_recommendations PASSED               [  9%]
+tests/test_api.py::test_api_symptom_history PASSED                       [ 10%]
+tests/test_api.py::test_api_cdc_presets PASSED                           [ 11%]
+tests/test_api.py::test_api_cdc_metadata PASSED                          [ 13%]
+tests/test_api.py::test_api_cdc_global_shap PASSED                       [ 14%]
+tests/test_api.py::test_api_cdc_predict PASSED                           [ 15%]
+tests/test_api.py::test_api_cdc_shap PASSED                              [ 17%]
+tests/test_api.py::test_api_cdc_lime PASSED                              [ 18%]
+tests/test_api.py::test_api_cdc_simulation PASSED                        [ 19%]
+tests/test_api.py::test_api_cdc_recommendations PASSED                   [ 21%]
+tests/test_api.py::test_api_cdc_history PASSED                           [ 22%]
+tests/test_api.py::test_all_13_html_routes[/] PASSED                     [ 23%]
+tests/test_api.py::test_all_13_html_routes[/assessment] PASSED           [ 25%]
+tests/test_api.py::test_all_13_html_routes[/results] PASSED              [ 26%]
+tests/test_api.py::test_all_13_html_routes[/explainability] PASSED       [ 27%]
+tests/test_api.py::test_all_13_html_routes[/simulator] PASSED            [ 28%]
+tests/test_api.py::test_all_13_html_routes[/recommendations] PASSED      [ 30%]
+tests/test_api.py::test_all_13_html_routes[/history] PASSED              [ 31%]
+tests/test_api.py::test_all_13_html_routes[/about] PASSED                [ 32%]
+tests/test_api.py::test_all_13_html_routes[/cdc/assessment] PASSED       [ 34%]
+tests/test_api.py::test_all_13_html_routes[/cdc/results] PASSED          [ 35%]
+tests/test_api.py::test_all_13_html_routes[/cdc/explainability] PASSED   [ 36%]
+tests/test_api.py::test_all_13_html_routes[/cdc/simulator] PASSED        [ 38%]
+tests/test_api.py::test_all_13_html_routes[/cdc/recommendations] PASSED  [ 39%]
+tests/test_api.py::test_error_handling_invalid_payload PASSED            [ 40%]
+tests/test_api.py::test_error_handling_not_found PASSED                  [ 42%]
+tests/test_cdc_assessment.py::test_cdc_model_loaded PASSED               [ 43%]
+tests/test_cdc_assessment.py::test_cdc_presets_loaded PASSED             [ 44%]
+tests/test_cdc_assessment.py::test_baseline_cdc_inference PASSED         [ 46%]
+tests/test_cdc_assessment.py::test_healthy_profile_risk_level PASSED     [ 47%]
+tests/test_cdc_assessment.py::test_dual_cutoff_divergence PASSED         [ 48%]
+tests/test_cdc_assessment.py::test_cdc_input_validation_boundary_limits PASSED [ 50%]
+tests/test_cdc_assessment.py::test_cdc_missing_features_rejection PASSED [ 51%]
+tests/test_cdc_assessment.py::test_cdc_persistence_in_database PASSED    [ 52%]
+tests/test_database.py::test_database_file_exists PASSED                 [ 53%]
+tests/test_database.py::test_schema_tables_exist PASSED                  [ 55%]
+tests/test_database.py::test_system_a_schema_columns PASSED              [ 56%]
+tests/test_database.py::test_system_b_schema_columns PASSED              [ 57%]
+tests/test_database.py::test_database_table_segregation_and_namespaces PASSED [ 59%]
+tests/test_database.py::test_json_payload_validity PASSED                [ 60%]
+tests/test_database.py::test_zero_pii_stored PASSED                      [ 61%]
+tests/test_explainability.py::test_system_a_shap_additivity_and_structure PASSED [ 63%]
+tests/test_explainability.py::test_system_a_lime_explanation PASSED      [ 64%]
+tests/test_explainability.py::test_system_a_xai_directional_concordance PASSED [ 65%]
+tests/test_explainability.py::test_cdc_shap_additivity_and_features PASSED [ 67%]
+tests/test_explainability.py::test_cdc_lime_explanation PASSED           [ 68%]
+tests/test_explainability.py::test_cdc_global_shap_importance PASSED     [ 69%]
+tests/test_recommendations.py::test_system_a_high_risk_recommendations PASSED [ 71%]
+tests/test_recommendations.py::test_system_a_low_risk_recommendations PASSED [ 72%]
+tests/test_recommendations.py::test_cdc_six_lifestyle_domains PASSED     [ 73%]
+tests/test_recommendations.py::test_cdc_non_prescriptive_guardrails PASSED [ 75%]
+tests/test_recommendations.py::test_cdc_non_judgmental_guardrails PASSED [ 76%]
+tests/test_recommendations.py::test_clinical_evidence_citations PASSED   [ 77%]
+tests/test_simulation.py::test_condition_1_zero_change PASSED            [ 78%]
+tests/test_simulation.py::test_condition_2_single_improvement PASSED     [ 80%]
+tests/test_simulation.py::test_condition_3_single_degradation PASSED     [ 81%]
+tests/test_simulation.py::test_condition_4_multi_feature_improvement PASSED [ 82%]
+tests/test_simulation.py::test_condition_5_non_modifiable_age_shift PASSED [ 84%]
+tests/test_simulation.py::test_condition_6_boundary_limits PASSED        [ 85%]
+tests/test_simulation.py::test_condition_7_safe_zero_division PASSED     [ 86%]
+tests/test_simulation.py::test_condition_8_ordinal_shift PASSED          [ 88%]
+tests/test_simulation.py::test_condition_9_shap_attribution_delta PASSED [ 89%]
+tests/test_simulation.py::test_condition_10_invalid_input_rejection PASSED [ 90%]
+tests/test_simulation.py::test_system_a_simulation PASSED                [ 92%]
+tests/test_symptom_assessment.py::test_system_a_model_loaded PASSED      [ 93%]
+tests/test_symptom_assessment.py::test_high_risk_prediction PASSED       [ 94%]
+tests/test_symptom_assessment.py::test_low_risk_prediction PASSED        [ 96%]
+tests/test_symptom_assessment.py::test_moderate_risk_prediction PASSED   [ 97%]
+tests/test_symptom_assessment.py::test_age_boundary_handling PASSED      [ 98%]
+tests/test_symptom_assessment.py::test_symptom_persistence_in_database PASSED [100%]
+
+============================== warnings summary ===============================
+..\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53
+  C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\starlette\testclient.py:53: DeprecationWarning: The anyio.abc.BlockingPortal alias is deprecated, use anyio.from_thread.BlockingPortal instead.
+    _PortalFactoryType = Callable[[], AbstractContextManager[anyio.abc.BlockingPortal]]
+
+..\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:47
+  C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:47: PendingDeprecationWarning: The set_bad function will be deprecated in a future version. Use cmap.with_extremes(bad=...) or Colormap(bad=...) instead.
+    red_blue.set_bad(gray_rgb.tolist(), 1.0)
+
+..\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:48
+  C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:48: PendingDeprecationWarning: The set_over function will be deprecated in a future version. Use cmap.with_extremes(over=...) or Colormap(over=...) instead.
+    red_blue.set_over(gray_rgb.tolist(), 1.0)
+
+..\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:49
+  C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
+    red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
+
+-- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
+======================= 76 passed, 4 warnings in 14.50s =======================
+
+--------------------------------------------------------------------------------
+================================================================================
+FINAL MASTER AUDIT SUMMARY
+================================================================================
+1. Baseline Asset Preservation: PASS (100% INTACT)
+2. Database & Table Isolation:  PASS (100% SEGREGATED)
+3. Automated Pytest Test Suite: PASS (76/76 TESTS PASSED - 100%)
+OVERALL PROJECT STATUS:         SUCCESS: READY FOR SUBMISSION & DEPLOYMENT
+================================================================================

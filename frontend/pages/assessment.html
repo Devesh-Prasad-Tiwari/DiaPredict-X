@@ -1,0 +1,371 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Risk Assessment | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Explainable AI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item active">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini" style="margin-bottom:6px;">
+          <div class="badge-title">System A: Random Forest</div>
+          <div>AUC: <strong>0.9850</strong> | Sens: <strong>95.3%</strong></div>
+        </div>
+        <div class="model-badge-mini">
+          <div class="badge-title">System B: CDC XGBoost</div>
+          <div>AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>Early Diabetes Risk Screening Assessment</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <!-- Header Banner -->
+        <div class="header-banner">
+          <div>
+            <h1>📋 Early Diabetes Risk Screening Questionnaire</h1>
+            <p>Complete the validated 16-parameter clinical symptom questionnaire below for an AI risk evaluation.</p>
+          </div>
+          <div class="clinical-badge">Confidential &amp; Local</div>
+        </div>
+
+        <!-- Presets Bar -->
+        <div class="card" style="margin-bottom: 24px; padding: 16px 20px;">
+          <div style="display: flex; align-items: center; justify-content: space-between; flex-wrap: wrap; gap: 12px;">
+            <div style="display: flex; align-items: center; gap: 10px;">
+              <i data-lucide="sparkles" style="color:var(--primary-blue)"></i>
+              <div>
+                <strong style="color:var(--dark-blue); font-size: 0.95rem;">Quick Clinical Presets:</strong>
+                <div style="font-size: 0.8rem; color:var(--text-secondary);">Load sample clinical patient scenarios to test model response</div>
+              </div>
+            </div>
+            <select id="presetSelector" class="form-control" style="max-width: 380px;">
+              <option value="">-- Choose a Clinical Test Scenario --</option>
+            </select>
+          </div>
+        </div>
+
+        <!-- Assessment Form -->
+        <div style="position: relative;">
+          <!-- Loading Overlay -->
+          <div id="formLoadingOverlay" class="loading-overlay">
+            <div class="loading-spinner"></div>
+            <div style="font-weight: 700; color: var(--dark-blue); font-size: 1.05rem;">Evaluating Multi-Factor Clinical Risk...</div>
+            <div style="font-size: 0.85rem; color: var(--text-secondary);">Executing Random Forest Pipeline &amp; SHAP Explainer</div>
+          </div>
+
+          <form id="riskAssessmentForm">
+            <!-- 1. Demographics -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <i data-lucide="user" style="color:var(--primary-blue)"></i>
+                1. Demographic Indicators
+              </div>
+              <div class="form-section-caption">Patient chronological age and biological assigned sex.</div>
+
+              <div class="grid-2">
+                <div class="form-group">
+                  <label class="form-label" for="inputAge">Age (Years):</label>
+                  <input type="number" id="inputAge" class="form-control" min="1" max="120" value="45" required>
+                  <div class="form-help">Valid physiological screening range: 1 to 120 years.</div>
+                </div>
+
+                <div class="form-group">
+                  <label class="form-label" for="inputGender">Biological Gender:</label>
+                  <select id="inputGender" class="form-control" required>
+                    <option value="Male">Male</option>
+                    <option value="Female">Female</option>
+                  </select>
+                  <div class="form-help">Biological sex affects baseline hormonal and metabolic risk.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Cardinal Glycemic Symptoms -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <i data-lucide="alert-circle" style="color:var(--danger)"></i>
+                2. Cardinal Glycemic Symptoms
+              </div>
+              <div class="form-section-caption">These classic symptoms frequently indicate acute osmotic diuresis or severe insulin insufficiency.</div>
+
+              <div class="grid-2">
+                <!-- Polyuria -->
+                <div class="form-group">
+                  <label class="form-label">Polyuria (Excessive / frequent urination):</label>
+                  <input type="hidden" id="input_Polyuria" value="No">
+                  <div class="segmented-control" data-field="Polyuria">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                  <div class="form-help">Waking multiple times at night or passing unusually high urine volume.</div>
+                </div>
+
+                <!-- Polydipsia -->
+                <div class="form-group">
+                  <label class="form-label">Polydipsia (Excessive, unquenchable thirst):</label>
+                  <input type="hidden" id="input_Polydipsia" value="No">
+                  <div class="segmented-control" data-field="Polydipsia">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                  <div class="form-help">Feeling constant dry mouth despite drinking large amounts of fluid.</div>
+                </div>
+
+                <!-- Sudden Weight Loss -->
+                <div class="form-group">
+                  <label class="form-label">Sudden Weight Loss (Involuntary drop):</label>
+                  <input type="hidden" id="input_sudden_weight_loss" value="No">
+                  <div class="segmented-control" data-field="sudden weight loss">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                  <div class="form-help">Rapid unintentional weight reduction without intentional dieting.</div>
+                </div>
+
+                <!-- Polyphagia -->
+                <div class="form-group">
+                  <label class="form-label">Polyphagia (Excessive, ravenous appetite):</label>
+                  <input type="hidden" id="input_Polyphagia" value="No">
+                  <div class="segmented-control" data-field="Polyphagia">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                  <div class="form-help">Persistent insatiable hunger even after eating full meals.</div>
+                </div>
+              </div>
+            </div>
+
+            <!-- 3. Secondary Clinical & Microvascular Indicators -->
+            <div class="form-section">
+              <div class="form-section-title">
+                <i data-lucide="shield" style="color:var(--primary-blue)"></i>
+                3. Secondary Clinical &amp; Microvascular Indicators
+              </div>
+              <div class="form-section-caption">Symptoms associated with cellular energy depletion, neuropathic stress, and tissue microcirculation.</div>
+
+              <div class="grid-3">
+                <!-- Weakness -->
+                <div class="form-group">
+                  <label class="form-label">Chronic Weakness / Fatigue:</label>
+                  <input type="hidden" id="input_weakness" value="No">
+                  <div class="segmented-control" data-field="weakness">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Visual Blurring -->
+                <div class="form-group">
+                  <label class="form-label">Visual Blurring (Fuzzy vision):</label>
+                  <input type="hidden" id="input_visual_blurring" value="No">
+                  <div class="segmented-control" data-field="visual blurring">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Partial Paresis -->
+                <div class="form-group">
+                  <label class="form-label">Partial Paresis (Muscle weakness):</label>
+                  <input type="hidden" id="input_partial_paresis" value="No">
+                  <div class="segmented-control" data-field="partial paresis">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Genital Thrush -->
+                <div class="form-group">
+                  <label class="form-label">Genital Thrush (Yeast infection):</label>
+                  <input type="hidden" id="input_Genital_thrush" value="No">
+                  <div class="segmented-control" data-field="Genital thrush">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Irritability -->
+                <div class="form-group">
+                  <label class="form-label">Irritability / Mood Swings:</label>
+                  <input type="hidden" id="input_Irritability" value="No">
+                  <div class="segmented-control" data-field="Irritability">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Muscle Stiffness -->
+                <div class="form-group">
+                  <label class="form-label">Muscle Stiffness / Inflexibility:</label>
+                  <input type="hidden" id="input_muscle_stiffness" value="No">
+                  <div class="segmented-control" data-field="muscle stiffness">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Itching -->
+                <div class="form-group">
+                  <label class="form-label">Persistent Cutaneous Itching:</label>
+                  <input type="hidden" id="input_Itching" value="No">
+                  <div class="segmented-control" data-field="Itching">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Delayed Healing -->
+                <div class="form-group">
+                  <label class="form-label">Delayed Wound Healing:</label>
+                  <input type="hidden" id="input_delayed_healing" value="No">
+                  <div class="segmented-control" data-field="delayed healing">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Alopecia -->
+                <div class="form-group">
+                  <label class="form-label">Alopecia (Significant hair loss):</label>
+                  <input type="hidden" id="input_Alopecia" value="No">
+                  <div class="segmented-control" data-field="Alopecia">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+
+                <!-- Obesity -->
+                <div class="form-group">
+                  <label class="form-label">Obesity (BMI &ge; 30 kg/m&sup2;):</label>
+                  <input type="hidden" id="input_Obesity" value="No">
+                  <div class="segmented-control" data-field="Obesity">
+                    <button type="button" class="segment-btn no active">No</button>
+                    <button type="button" class="segment-btn yes">Yes</button>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <!-- Form Action Buttons -->
+            <div style="display: flex; gap: 16px; margin-top: 24px;">
+              <button type="submit" class="btn btn-primary" style="flex: 2; padding: 14px 24px; font-size: 1.05rem;">
+                <i data-lucide="stethoscope"></i>
+                Run AI Risk Evaluation
+              </button>
+              <button type="button" id="btnResetForm" class="btn btn-secondary" style="flex: 1;">
+                <i data-lucide="rotate-ccw"></i>
+                Reset Defaults
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Non-Diagnostic Notice -->
+        <div class="disclaimer-warning">
+          <strong>Privacy &amp; Safety Assurance:</strong> Assessment responses are processed locally and securely. No patient names, telephone numbers, IP addresses, or government identification numbers are collected or stored.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/assessment.js"></script>
+</body>
+</html>
+

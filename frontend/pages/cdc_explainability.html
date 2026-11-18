@@ -1,0 +1,270 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDC Explainable AI (XAI) | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Dual-Model XAI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item active">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini">
+          <div class="badge-title">CDC Champion: XGBoost</div>
+          <div>ROC-AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">253,680 CDC BRFSS Validated</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>CDC Explainable AI (XAI) Intelligence</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container" style="position: relative;">
+        <!-- Loading Overlay -->
+        <div id="cdcXaiLoadingOverlay" class="loading-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(13,43,69,0.7); z-index:9999; align-items:center; justify-content:center; flex-direction:column; color:white;">
+          <div class="loading-spinner" style="width:50px; height:50px; border:4px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:16px;"></div>
+          <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 6px;">Computing CDC SHAP &amp; LIME Explanations...</div>
+          <div style="font-size: 0.85rem; color: rgba(255,255,255,0.85);">Synthesizing XGBoost TreeExplainer attributions and local surrogate models</div>
+        </div>
+
+        <!-- Banner -->
+        <div class="header-banner" style="background: linear-gradient(135deg, #0D2B45, #1E3A8A);">
+          <div>
+            <h1>✨ CDC Explainable AI (XAI) Intelligence Dashboard</h1>
+            <p>Mathematical feature attribution and surrogate explanations for the champion CDC XGBoost pipeline.</p>
+          </div>
+          <div class="clinical-badge" style="background: rgba(255,255,255,0.2);">XGBoost TreeExplainer</div>
+        </div>
+
+        <!-- Section 1: Patient-Specific Local Risk Attribution -->
+        <div class="card" style="margin-bottom: 28px;">
+          <div class="card-header">
+            <h3><i data-lucide="user-check" style="color: var(--primary-blue);"></i> 1. Patient-Specific Local Risk Attribution (SHAP Waterfall)</h3>
+            <span class="card-subtitle">Local decomposition: Base Probability (13.76%) &rarr; Final Prediction</span>
+          </div>
+
+          <div class="grid-3" style="margin-bottom: 20px;">
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">Screening Status (T* = 14.5%)</div>
+              <div id="statCDCDiagnosis" class="metric-value" style="color: var(--primary-blue);">--</div>
+            </div>
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">Model-Estimated Probability</div>
+              <div id="statCDCProbability" class="metric-value" style="color: #DC2626;">--</div>
+            </div>
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">CDC Baseline Base Rate E[f(x)]</div>
+              <div id="statCDCBaseValue" class="metric-value" style="color: var(--text-secondary);">13.76% (-1.835)</div>
+            </div>
+          </div>
+
+          <div class="grid-col-14-10" style="gap: 24px;">
+            <div>
+              <div id="cdcShapWaterfallChart" style="width: 100%; min-height: 480px;"></div>
+            </div>
+
+            <div>
+              <h4 style="margin-bottom: 12px; color: var(--dark-blue);">Primary Health Indicator Drivers</h4>
+
+              <div style="margin-bottom: 16px;">
+                <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: #DC2626; margin-bottom: 8px;">
+                  Top Factors Increasing Risk:
+                </div>
+                <div id="cdcTopRiskIncreasing"></div>
+              </div>
+
+              <div style="margin-bottom: 18px;">
+                <div style="font-size: 0.82rem; font-weight: 700; text-transform: uppercase; color: var(--primary-blue); margin-bottom: 8px;">
+                  Top Factors Decreasing Risk:
+                </div>
+                <div id="cdcTopRiskDecreasing"></div>
+              </div>
+
+              <!-- Mathematical Efficiency Axiom Box -->
+              <div id="cdcShapMathVerification" style="background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 12px; font-size: 0.82rem; color: var(--text-primary); line-height: 1.6;">
+                <strong>🛡️ Game-Theoretic Additivity Axiom:</strong><br>
+                Sum of SHAP values plus base value exactly equals model margin logit with zero discrepancy:
+                <br><code>f(x) = &phi;₀ + &sum; &phi;ⱼ</code>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 2: Local LIME Surrogates -->
+        <div class="card" style="margin-bottom: 28px;">
+          <div class="card-header">
+            <h3><i data-lucide="layers" style="color: var(--primary-blue);"></i> 2. Local Interpretable Model-Agnostic Explanations (LIME)</h3>
+            <span class="card-subtitle">Sparse local linear surrogate evaluated on 2,500 background perturbations</span>
+          </div>
+          <p style="margin-bottom: 16px; font-size: 0.9rem;">
+            LIME constructs an independent linear approximation centered on the patient's survey responses to cross-validate decision rules against tree-based SHAP values.
+          </p>
+
+          <div class="grid-col-14-10" style="gap: 24px;">
+            <div>
+              <div id="cdcLimeBarChart" style="width: 100%; min-height: 380px;"></div>
+            </div>
+            <div>
+              <h4 style="margin-bottom: 12px; color: var(--dark-blue);">LIME Surrogate Weight Table</h4>
+              <div class="data-table-wrapper" style="max-height: 360px; overflow-y: auto;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                  <thead>
+                    <tr style="background:#F8FAFC; border-bottom:2px solid var(--border-color); text-align:left;">
+                      <th style="padding:8px 10px;">Feature Rule</th>
+                      <th style="padding:8px 10px;">Weight</th>
+                      <th style="padding:8px 10px;">Effect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cdcLimeTableBody"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Section 3: Global Cohort Feature Importance -->
+        <div class="card" style="margin-bottom: 28px;">
+          <div class="card-header">
+            <h3><i data-lucide="globe" style="color: var(--primary-blue);"></i> 3. Global CDC Cohort Feature Importance</h3>
+            <span class="card-subtitle">Mean Absolute SHAP calculated across 2,000 representative survey respondents</span>
+          </div>
+          <p style="margin-bottom: 16px; font-size: 0.9rem;">
+            Aggregate global importance identifies which clinical and lifestyle parameters drive overall predictive variance across the 253,680-record CDC BRFSS dataset.
+          </p>
+
+          <div class="grid-col-14-10" style="gap: 24px;">
+            <div>
+              <div id="cdcGlobalShapBarChart" style="width: 100%; min-height: 440px;"></div>
+            </div>
+            <div>
+              <h4 style="margin-bottom: 12px; color: var(--dark-blue);">Global Feature Rankings (All 21 Features)</h4>
+              <div class="data-table-wrapper" style="max-height: 380px; overflow-y: auto;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                  <thead>
+                    <tr style="background:#F8FAFC; border-bottom:2px solid var(--border-color); text-align:left;">
+                      <th style="padding:8px 10px;">Rank</th>
+                      <th style="padding:8px 10px;">Feature</th>
+                      <th style="padding:8px 10px;">Mean |SHAP|</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cdcGlobalShapTableBody"></tbody>
+                </table>
+              </div>
+              <div style="margin-top: 14px; font-size: 0.85rem; color: var(--text-secondary); line-height: 1.6; background: #F8FAFC; border-radius: var(--radius-sm); padding: 10px 12px;">
+                &bull; <strong>GenHlth, HighBP &amp; BMI</strong> represent the top 3 global predictors in the CDC population.<br>
+                &bull; <strong>Age Bracket</strong> accounts for significant baseline metabolic risk escalation.<br>
+                &bull; <strong>CholCheck &amp; HighChol</strong> act as key lipid screening triggers.
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Disclaimer -->
+        <div class="disclaimer-warning">
+          <strong>Explainability Methodology Notice:</strong> SHAP and LIME attributions reflect the algorithmic sensitivity of the trained CDC XGBoost classifier. They describe associative statistical risk patterns in population survey responses, NOT direct biological causality.
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/cdc_explainability.js"></script>
+</body>
+</html>
+

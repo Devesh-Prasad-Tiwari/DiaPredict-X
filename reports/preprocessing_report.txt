@@ -1,0 +1,94 @@
+=====================================================================================
+DIAPREDICT-X: DATA PREPROCESSING & VALIDATION AUDIT REPORT
+Phase 6: Leakage-Safe Data Engineering & Experimental Tracks
+=====================================================================================
+Original Dataset:        data/raw/diabetes_data_upload.csv
+Original SHA-256 Hash:   7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+Original Records:        520 rows | 17 columns
+Unique Feature Profiles: 251 groups | Target-Free Hashed
+=====================================================================================
+
+--- 1. DATA VALIDATION & INTEGRITY ---
+  * Schema Validation: All 17 required columns verified and present.
+  * Data Completeness: 0 missing, null, or NaN values detected.
+  * Age Validity: Numerical values range [16, 90] years, all within physiological bounds [1, 120].
+  * Categorical Constraints: Gender strictly {'Male', 'Female'}; 14 Symptoms strictly {'Yes', 'No'}.
+  * Target Verification: Target 'class' strictly {'Positive', 'Negative'}.
+
+--- 2. CATEGORICAL ENCODING SPECIFICATION ---
+  * Gender: Binary Encoded (Male = 0, Female = 1)
+  * Symptoms (14 features): Binary Encoded (No = 0, Yes = 1)
+    - Features: Polyuria, Polydipsia, sudden weight loss, weakness, Polyphagia, Genital thrush,
+      visual blurring, Itching, Irritability, delayed healing, partial paresis, muscle stiffness,
+      Alopecia, Obesity.
+  * Target ('class'): Binary Encoded (Negative = 0, Positive = 1)
+  * Age: Preserved as numerical integer (int64).
+
+--- 3. NUMERICAL PROCESSING & SCALING NECESSITY ANALYSIS ---
+  * Reusable ColumnTransformer: get_sklearn_preprocessor(scaler_type)
+    Allows dynamically selecting scaler ('none', 'standard', 'robust', 'minmax').
+  * Algorithm Scaling Requirements:
+    a. Tree-Based Ensembles (Random Forest, Gradient Boosting, XGBoost, LightGBM):
+       - Scaling is NOT REQUIRED. Trees are invariant to monotonic transformations of continuous features.
+       - Recommended: scaler_type='none' (preserves direct age interpretation in split thresholds).
+    b. Linear & Logistic Models (Logistic Regression, ElasticNet):
+       - Scaling is MANDATORY. Unscaled Age (range 16-90) dominates L1/L2 regularization penalties.
+       - Recommended: scaler_type='standard' (StandardScaler).
+    c. Distance-Based Classifiers (KNN, SVM with RBF Kernel):
+       - Scaling is MANDATORY. Euclidean distance is otherwise driven >95% by Age variance.
+       - Recommended: scaler_type='standard' or 'robust'.
+    d. Artificial Neural Networks / Multi-Layer Perceptrons:
+       - Scaling is MANDATORY to prevent gradient saturation.
+       - Recommended: scaler_type='standard' or 'minmax'.
+
+--- 4. DUPLICATE PROFILE GROUPING (LEAKAGE PREVENTION) ---
+  * Grouping Strategy: SHA-256 hash generated strictly from the 16 input features.
+  * Independence from Target: The target column is EXCLUDED from group generation.
+  * Total Groups Formed: 251 unique groups across 520 records.
+  * Group Target Consistency Check: 100% Consistent. 0 conflicting target labels.
+  * Maximum Cluster Size: Group 13 (Age 30, Male, all No symptoms) repeats 16 times with class=Negative.
+
+--- 5. EXPERIMENTAL TRACK PREPARATION ---
+  TRACK A: ORIGINAL COHORT (data/processed/original_dataset.csv)
+    - Purpose: Preserves natural clinical screening frequency and symptom recurrence.
+    - Total Records: 520 rows | 19 columns (16 features + class + profile_group_id + profile_hash)
+    - Class Balance: Positive = 320 (61.54%), Negative = 200 (38.46%)
+    - Validation Strategy: StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+    - Group Overlap between Folds: EXACTLY 0 (Mathematically verified zero data leakage).
+    - 5-Fold Fold Distribution Audit:
+      * Fold 1: Train=416 (Pos 61.54%), Val=104 (Pos 61.54%), Train Groups=202, Val Groups=49, Overlap=0
+      * Fold 2: Train=416 (Pos 61.54%), Val=104 (Pos 61.54%), Train Groups=200, Val Groups=51, Overlap=0
+      * Fold 3: Train=416 (Pos 61.54%), Val=104 (Pos 61.54%), Train Groups=201, Val Groups=50, Overlap=0
+      * Fold 4: Train=416 (Pos 61.54%), Val=104 (Pos 61.54%), Train Groups=200, Val Groups=51, Overlap=0
+      * Fold 5: Train=416 (Pos 61.54%), Val=104 (Pos 61.54%), Train Groups=201, Val Groups=50, Overlap=0
+
+  TRACK B: DEDUPLICATED COHORT (data/processed/unique_profiles.csv)
+    - Purpose: Sensitivity analysis and strict generalization benchmark across novel patient profiles.
+    - Total Records: 251 rows | 19 columns
+    - Class Balance: Positive = 173 (68.92%), Negative = 78 (31.08%)
+    - Validation Strategy: StratifiedKFold(n_splits=5, shuffle=True, random_state=42)
+    - 5-Fold Fold Distribution Audit:
+      * Fold 1: Train=200 (Pos 69.0%), Val=51 (Pos 68.63%)
+      * Fold 2: Train=201 (Pos 68.66%), Val=50 (Pos 70.0%)
+      * Fold 3: Train=201 (Pos 68.66%), Val=50 (Pos 70.0%)
+      * Fold 4: Train=201 (Pos 69.15%), Val=50 (Pos 68.0%)
+      * Fold 5: Train=201 (Pos 69.15%), Val=50 (Pos 68.0%)
+
+--- 6. CLASS IMBALANCE MITIGATION SPECIFICATION ---
+  * Track A Balanced Weights: Negative (0) = 1.3, Positive (1) = 0.8125
+  * Track B Balanced Weights: Negative (0) = 1.609, Positive (1) = 0.7254
+  * Recommended Primary Mitigation: Cost-sensitive loss weighting (class_weight='balanced').
+  * Oversampling / SMOTE Guidelines: Must be strictly encapsulated within training folds using
+    imblearn.pipeline.Pipeline to prevent synthetic sample leakage into evaluation folds.
+  * Target Evaluation Metrics: PR-AUC (Average Precision), ROC-AUC, Recall (Sensitivity), F1-Score.
+
+--- 7. VERIFICATION TEST RESULTS ---
+  [PASS] Record count Track A == 520
+  [PASS] Record count Track B == 251
+  [PASS] Feature groups count == 251
+  [PASS] Target label distribution verified for both tracks
+  [PASS] Zero null/missing values across all processed tables
+  [PASS] 100% duplicate group label consistency (zero diagnostic contradiction)
+  [PASS] Zero group leakage verified in StratifiedGroupKFold
+  [PASS] Original raw dataset file integrity confirmed (SHA-256 match)
+=====================================================================================

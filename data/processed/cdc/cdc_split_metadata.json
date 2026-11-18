@@ -1,0 +1,32 @@
+{
+  "splitting_method": "StratifiedGroupKFold",
+  "n_splits": 5,
+  "selected_test_fold": 0,
+  "random_state": 42,
+  "total_records": 253680,
+  "train": {
+    "record_count": 202943,
+    "percentage": 80.0,
+    "unique_groups": 182332,
+    "class_0_count": 174667,
+    "class_0_pct": 86.07,
+    "class_1_count": 28276,
+    "class_1_pct": 13.93,
+    "imbalance_ratio": 6.1772
+  },
+  "test": {
+    "record_count": 50737,
+    "percentage": 20.0,
+    "unique_groups": 45576,
+    "class_0_count": 43667,
+    "class_0_pct": 86.07,
+    "class_1_count": 7070,
+    "class_1_pct": 13.93,
+    "imbalance_ratio": 6.1764
+  },
+  "leakage_verification": {
+    "group_overlap_count": 0,
+    "has_leakage": false,
+    "train_test_disjoint": true
+  }
+}

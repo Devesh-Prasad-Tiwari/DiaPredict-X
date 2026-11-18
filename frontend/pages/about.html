@@ -1,0 +1,358 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>About &amp; Governance | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    .tab-bar {
+      display: flex;
+      gap: 8px;
+      border-bottom: 2px solid var(--border-color);
+      margin-bottom: 24px;
+      overflow-x: auto;
+    }
+    .tab-btn {
+      padding: 12px 18px;
+      background: none;
+      border: none;
+      font-size: 0.95rem;
+      font-weight: 600;
+      color: var(--text-secondary);
+      cursor: pointer;
+      border-bottom: 3px solid transparent;
+      margin-bottom: -2px;
+      white-space: nowrap;
+      transition: var(--transition);
+      display: flex;
+      align-items: center;
+      gap: 8px;
+    }
+    .tab-btn:hover {
+      color: var(--primary-blue);
+    }
+    .tab-btn.active {
+      color: var(--primary-blue);
+      border-bottom-color: var(--primary-blue);
+    }
+    .tab-pane {
+      display: none;
+    }
+    .tab-pane.active {
+      display: block;
+      animation: fadeIn 0.25s ease-out;
+    }
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(4px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+  </style>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Dual-Model XAI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item active">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini" style="margin-bottom:6px;">
+          <div class="badge-title">System A: Random Forest</div>
+          <div>ROC-AUC: <strong>0.9850</strong> | Sens: <strong>95.3%</strong></div>
+        </div>
+        <div class="model-badge-mini">
+          <div class="badge-title">System B: CDC XGBoost</div>
+          <div>ROC-AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>About &amp; Governance</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <!-- Header Banner -->
+        <div class="header-banner">
+          <div>
+            <h1>ℹ️ About DiaPredict-X</h1>
+            <p>Dual-Model System Architecture, Scientific Methodology, and Clinical Governance</p>
+          </div>
+          <div class="clinical-badge">Academic Capstone</div>
+        </div>
+
+        <!-- Navigation Tabs -->
+        <div class="tab-bar">
+          <button class="tab-btn active" data-tab="tab-arch">
+            <i data-lucide="cpu"></i> Dual Architecture
+          </button>
+          <button class="tab-btn" data-tab="tab-data">
+            <i data-lucide="database"></i> Dataset Provenance
+          </button>
+          <button class="tab-btn" data-tab="tab-ml">
+            <i data-lucide="award"></i> ML Benchmarks
+          </button>
+          <button class="tab-btn" data-tab="tab-xai">
+            <i data-lucide="activity"></i> Explainability (XAI)
+          </button>
+          <button class="tab-btn" data-tab="tab-disclaimer">
+            <i data-lucide="shield-alert"></i> Regulatory Disclaimers
+          </button>
+        </div>
+
+        <!-- Tab 1: System Architecture -->
+        <div id="tab-arch" class="tab-pane active">
+          <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 14px; color: var(--dark-blue);">Dual-Model Architectural Framework</h3>
+            <p style="margin-bottom: 18px; line-height: 1.7;">
+              DiaPredict-X addresses early diabetes risk identification through two distinct, mathematically complementary assessment pathways:
+            </p>
+            
+            <div class="grid-2" style="gap: 20px; margin-bottom: 20px;">
+              <div style="background:#F8FAFC; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:18px;">
+                <h4 style="color:var(--primary-blue); margin-bottom:8px;">🩺 System A: Symptom-Based Clinical Screening</h4>
+                <p style="font-size:0.9rem; line-height:1.6; margin-bottom:10px;">
+                  Trained on 520 hospital outpatient records with 16 acute clinical symptom inputs. Optimizes high-sensitivity early triage for individuals exhibiting acute symptoms (polyuria, polydipsia, acute weight loss).
+                </p>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">
+                  &bull; Champion: <strong>Random Forest Classifier</strong><br>
+                  &bull; Cross-Validation: <strong>5-Fold StratifiedGroupKFold</strong> (251 deterministic profile groups)<br>
+                  &bull; Performance: <strong>ROC-AUC 0.9850 | Sensitivity 95.3%</strong>
+                </div>
+              </div>
+
+              <div style="background:#F8FAFC; border:1px solid var(--border-color); border-radius:var(--radius-md); padding:18px;">
+                <h4 style="color:var(--dark-blue); margin-bottom:8px;">📊 System B: CDC Population Lifestyle Screening</h4>
+                <p style="font-size:0.9rem; line-height:1.6; margin-bottom:10px;">
+                  Trained on 253,680 CDC BRFSS national survey records with 21 behavioral and metabolic indicators. Screens population-scale prediabetes risk and chronic metabolic disease long before acute symptoms appear.
+                </p>
+                <div style="font-size:0.82rem; color:var(--text-secondary);">
+                  &bull; Champion: <strong>XGBoost Classifier</strong> (Depth 6, scale_pos_weight 1.5)<br>
+                  &bull; Cross-Validation: <strong>5-Fold StratifiedGroupKFold</strong> (202K train / 50K held-out test)<br>
+                  &bull; Performance: <strong>ROC-AUC 0.8315 | Screening Cutoff T* = 14.50% (77.8% Sens)</strong>
+                </div>
+              </div>
+            </div>
+
+            <ol style="padding-left: 24px; line-height: 1.8; color: var(--text-primary); font-size: 0.92rem;">
+              <li><strong>Zero Data Leakage Protocol:</strong> Strict hash grouping guarantees that identical symptom combinations or demographic survey profiles never cross between training and evaluation folds.</li>
+              <li><strong>Dedicated Preprocessing Pipelines:</strong> Scikit-learn ColumnTransformers encapsulate scalers, one-hot encoders, and imputers within pipeline objects to prevent train-test contamination.</li>
+              <li><strong>Additive Game-Theoretic Explainability:</strong> TreeExplainer algorithms compute mathematically verified local and global SHAP attributions satisfying the Efficiency Axiom.</li>
+              <li><strong>Local Surrogate Auditing:</strong> LIME Tabular Explanations provide model-agnostic directional concordance checks.</li>
+              <li><strong>Persistent Audit History:</strong> Segregated SQLite tables (`assessment_history` and `cdc_assessment_history`) log all assessment runs and What-If perturbations.</li>
+            </ol>
+          </div>
+        </div>
+
+        <!-- Tab 2: Dataset Provenance -->
+        <div id="tab-data" class="tab-pane">
+          <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 14px; color: var(--dark-blue);">Dataset Sources &amp; Provenance</h3>
+            
+            <div style="margin-bottom: 20px;">
+              <h4 style="color:var(--primary-blue); margin-bottom:6px;">1. Clinical Symptom Dataset (520 Records)</h4>
+              <ul style="padding-left: 20px; line-height: 1.8; color: var(--text-primary); font-size: 0.9rem;">
+                <li><strong>Source:</strong> Sylhet Diabetes Hospital, Sylhet, Bangladesh (Direct clinical outpatient questionnaires).</li>
+                <li><strong>Cohort Size:</strong> 520 patients (320 Positive, 200 Negative; Imbalance 1.6 : 1).</li>
+                <li><strong>Features:</strong> 16 input features (Age + Gender + 14 acute symptoms).</li>
+                <li><strong>Duplicate Finding:</strong> 269 duplicate rows represent 251 unique clinical symptom profiles. All identical symptom combinations exhibited <strong>100% diagnostic consistency</strong> (zero conflicting target labels).</li>
+              </ul>
+            </div>
+
+            <div>
+              <h4 style="color:var(--dark-blue); margin-bottom:6px;">2. CDC BRFSS 2015 Health Indicators Dataset (253,680 Records)</h4>
+              <ul style="padding-left: 20px; line-height: 1.8; color: var(--text-primary); font-size: 0.9rem;">
+                <li><strong>Source:</strong> Centers for Disease Control and Prevention (CDC) Behavioral Risk Factor Surveillance System (BRFSS 2015).</li>
+                <li><strong>Cohort Size:</strong> 253,680 survey respondents (218,334 No Diabetes, 35,346 Prediabetes/Diabetes; Imbalance 6.18 : 1, 13.93% positive prevalence).</li>
+                <li><strong>Features:</strong> 21 survey indicators (Cardiovascular diagnoses, BMI, general/physical/mental health days, nutrition, exercise, smoking, alcohol, sex, age bracket, education, income, insurance coverage, cost barriers).</li>
+                <li><strong>Leakage-Safe Partition:</strong> Split into 202,943 training records (80%) and 50,737 held-out test records (20%) using group-aware splitting with zero demographic profile overlap.</li>
+              </ul>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 3: ML Methodology -->
+        <div id="tab-ml" class="tab-pane">
+          <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 14px; color: var(--dark-blue);">Machine Learning Benchmarking &amp; Validation</h3>
+
+            <div class="grid-2" style="gap: 20px;">
+              <div class="metric-card" style="background:#F8FAFC;">
+                <h4 style="color:var(--primary-blue); margin-bottom: 8px;">System A Champion: Random Forest</h4>
+                <div style="font-size: 0.9rem; line-height: 1.8;">
+                  <div>&bull; Cross-Validated ROC-AUC: <strong>0.9850 &plusmn; 0.0168</strong></div>
+                  <div>&bull; Cross-Validated PR-AUC: <strong>0.9917 &plusmn; 0.0090</strong></div>
+                  <div>&bull; Recall (Sensitivity): <strong>95.31% &plusmn; 3.99%</strong></div>
+                  <div>&bull; Balanced Accuracy: <strong>94.91% &plusmn; 4.12%</strong></div>
+                  <div>&bull; Brier Score: <strong>0.0509 &plusmn; 0.0186</strong> (Well-calibrated)</div>
+                  <div>&bull; Benchmark vs 5 Algorithms: Outperformed Logistic Regression, SVM, KNN, and XGBoost.</div>
+                </div>
+              </div>
+
+              <div class="metric-card" style="background:#F8FAFC;">
+                <h4 style="color:var(--dark-blue); margin-bottom: 8px;">System B Champion: XGBoost Classifier</h4>
+                <div style="font-size: 0.9rem; line-height: 1.8;">
+                  <div>&bull; 5-Fold CV ROC-AUC: <strong>0.8315 &plusmn; 0.0035</strong></div>
+                  <div>&bull; Held-Out Test ROC-AUC: <strong>0.8302</strong> (50,737 unseen records)</div>
+                  <div>&bull; Screening-Oriented Model Threshold: <strong>T* = 0.1450</strong> (14.50%)</div>
+                  <div>&bull; Screening Sensitivity at T*: <strong>77.82%</strong> (Screening-oriented classification strategy)</div>
+                  <div>&bull; Default Model Classification Threshold (T=0.50): Sensitivity <strong>20.31%</strong>, Specificity <strong>97.43%</strong> (Standard binary classification cutoff; not a clinical diagnostic threshold)</div>
+                  <div>&bull; Benchmark vs 6 Algorithms: Surpassed Logistic Regression, Random Forest, SVM, KNN, and Decision Trees.</div>
+                </div>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Tab 4: Explainability (XAI) -->
+        <div id="tab-xai" class="tab-pane">
+          <div class="card" style="margin-bottom: 24px;">
+            <h3 style="margin-bottom: 14px; color: var(--dark-blue);">Explainable AI (XAI) Framework</h3>
+            <ul style="padding-left: 20px; line-height: 1.8; color: var(--text-primary); font-size: 0.92rem;">
+              <li><strong>SHAP (TreeExplainer):</strong>
+                <ul>
+                  <li>Calculates exact Shapley values grounded in cooperative game theory.</li>
+                  <li>Satisfies the <strong>Efficiency Axiom</strong>: sum of feature attributions plus expected baseline equals predicted model output without residual loss.</li>
+                  <li>Generates both global cohort importance rankings (mean |SHAP|) and individualized patient waterfall decompositions.</li>
+                </ul>
+              </li>
+              <li style="margin-top: 12px;"><strong>LIME (Local Interpretable Model-Agnostic Explanations):</strong>
+                <ul>
+                  <li>Constructs localized sparse regularized linear surrogate models around perturbed neighborhoods (2,500 background perturbations).</li>
+                  <li>LIME explanations were evaluated using representative test profiles. Directional concordance was not independently quantified as a formal percentage across the entire cohort.</li>
+                </ul>
+              </li>
+              <li style="margin-top: 12px;"><strong>Attribution Shifts in What-If Simulations (&Delta;&phi;):</strong>
+                <ul>
+                  <li>Quantifies how modifying individual survey responses alters the model's internal feature attributions: <code>&Delta;&phi;ⱼ = &phi;ⱼ(mod) - &phi;ⱼ(base)</code>.</li>
+                </ul>
+              </li>
+            </ul>
+          </div>
+        </div>
+
+        <!-- Tab 5: Regulatory Disclaimers -->
+        <div id="tab-disclaimer" class="tab-pane">
+          <div class="card" style="border-left: 6px solid var(--danger); margin-bottom: 24px;">
+            <h3 style="margin-bottom: 16px; color: var(--danger); display: flex; align-items: center; gap: 8px;">
+              <i data-lucide="alert-triangle"></i> Comprehensive Clinical &amp; Regulatory Disclaimers
+            </h3>
+            <div style="font-size: 0.95rem; line-height: 1.8; color: var(--text-primary);">
+              <p style="margin-bottom: 12px;"><strong>1. Academic Prototype:</strong> DiaPredict-X is a completed academic prototype suitable for B.Tech capstone demonstration, academic evaluation and controlled research presentation. It is not a clinically validated diagnostic system and is not approved for real-world medical decision-making.</p>
+              <p style="margin-bottom: 12px;"><strong>2. Decision Thresholds:</strong> The 14.50% screening-oriented model threshold and 50.0% default classification threshold are model-based decision thresholds. They indicate statistical model scores and do not represent clinical diagnostic thresholds or confirm medical pathology.</p>
+              <p style="margin-bottom: 12px;"><strong>3. What-If Simulation Limitations:</strong> The What-If simulator modifies selected input features and calculates how the model's predicted probability changes. These results describe model sensitivity to hypothetical input changes. They do not establish that making the corresponding real-world changes will produce the displayed reduction in diabetes risk.</p>
+              <p style="margin-bottom: 12px;"><strong>4. Cross-Sectional Datasets:</strong> Both datasets are cross-sectional. Consequently, the system performs dataset-based classification and model sensitivity analysis. It does not establish an individual's future diabetes onset.</p>
+              <p style="margin-bottom: 12px;"><strong>5. Confirmatory Clinical Testing:</strong> Individuals with elevated screening risk must consult a licensed physician for standard laboratory testing: Fasting Plasma Glucose (FPG), Glycated Hemoglobin (HbA1c), or Oral Glucose Tolerance Test (OGTT).</p>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script>
+    document.addEventListener("DOMContentLoaded", () => {
+      const tabBtns = document.querySelectorAll(".tab-btn");
+      const tabPanes = document.querySelectorAll(".tab-pane");
+
+      tabBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const targetId = btn.dataset.tab;
+          tabBtns.forEach(b => b.classList.remove("active"));
+          tabPanes.forEach(p => p.classList.remove("active"));
+
+          btn.classList.add("active");
+          document.getElementById(targetId)?.classList.add("active");
+        });
+      });
+    });
+  </script>
+</body>
+</html>

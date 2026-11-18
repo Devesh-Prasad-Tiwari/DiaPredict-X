@@ -1,0 +1,27 @@
+DIAPREDICT-X (CDC): CHAMPION MODEL SELECTION REPORT
+================================================================================
+Selected Champion Model: XGBoost
+Clinical Selection Score: 0.3609
+Optimal Decision Threshold: 0.1450 (Derived strictly from training CV)
+Screening Decision Threshold: 0.1850
+
+CV Pooled Performance:
+  Accuracy: 0.8670611945225999
+  Precision: 0.5943821859991267
+  Recall: 0.14443344178808884
+  Specificity: 0.9840439235802985
+  F1-score: 0.23239536802572056
+  Balanced_Accuracy: 0.5642386826841936
+  TP: 4084
+  TN: 171880
+  FP: 2787
+  FN: 24192
+  ROC-AUC: 0.830249241653999
+  PR-AUC: 0.4328834873450756
+  Brier_Score: 0.0966268088086083
+
+Selection Justification & Clinical Trade-Offs:
+1. Superior discriminative capacity on minority Class 1: PR-AUC = 0.4329, ROC-AUC = 0.8302.
+2. Outstanding probability calibration (Brier Score = 0.0966), making risk probabilities clinically meaningful.
+3. Fast inference latency and high resilience against missingness/non-linear correlations.
+4. Safe for prevention simulation without requiring artificial re-sampling distortion.

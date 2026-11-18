@@ -1,0 +1,153 @@
+====================================================================================================
+DIAPREDICT-X: FINAL AUTOMATED TEST RE-RUN & VERIFICATION REPORT
+Phase 17 Post-Correction Full Verification Execution
+Date: 2026-11-16
+Platform: Windows (win32) -- Python 3.14.6, pytest-9.1.1, pluggy-1.6.0
+====================================================================================================
+
+1. TEST RE-RUN EXECUTION OVERVIEW
+----------------------------------------------------------------------------------------------------
+Following all modifications and corrections across Phase 17, the entire test suite was independently
+re-executed using pytest and the master verification script `scripts/run_final_audit.py`.
+
+Command Executed: pytest tests -v
+Exit Code:        0
+Total Tests:      76
+Tests Passed:     76
+Tests Failed:     0
+Pass Rate:        100.0%
+Execution Time:   7.52 seconds
+
+
+2. DISCRETE TEST MODULE EXECUTION DETAILS
+----------------------------------------------------------------------------------------------------
+[1/7] tests/test_api.py (32 Tests - All Passed)
+  - test_api_health                                             PASSED [  1%]
+  - test_api_metadata                                           PASSED [  2%]
+  - test_api_symptom_predict                                    PASSED [  3%]
+  - test_api_symptom_shap                                       PASSED [  5%]
+  - test_api_symptom_lime                                       PASSED [  6%]
+  - test_api_symptom_simulation                                 PASSED [  7%]
+  - test_api_symptom_recommendations                            PASSED [  9%]
+  - test_api_symptom_history                                    PASSED [ 10%]
+  - test_api_cdc_presets                                        PASSED [ 11%]
+  - test_api_cdc_metadata                                       PASSED [ 13%]
+  - test_api_cdc_global_shap                                    PASSED [ 14%]
+  - test_api_cdc_predict                                        PASSED [ 15%]
+  - test_api_cdc_shap                                           PASSED [ 17%]
+  - test_api_cdc_lime                                           PASSED [ 18%]
+  - test_api_cdc_simulation                                     PASSED [ 19%]
+  - test_api_cdc_recommendations                                PASSED [ 21%]
+  - test_api_cdc_history                                        PASSED [ 22%]
+  - test_all_13_html_routes[/]                                  PASSED [ 23%]
+  - test_all_13_html_routes[/assessment]                        PASSED [ 25%]
+  - test_all_13_html_routes[/results]                           PASSED [ 26%]
+  - test_all_13_html_routes[/explainability]                    PASSED [ 27%]
+  - test_all_13_html_routes[/simulator]                         PASSED [ 28%]
+  - test_all_13_html_routes[/recommendations]                   PASSED [ 30%]
+  - test_all_13_html_routes[/history]                           PASSED [ 31%]
+  - test_all_13_html_routes[/about]                             PASSED [ 32%]
+  - test_all_13_html_routes[/cdc/assessment]                    PASSED [ 34%]
+  - test_all_13_html_routes[/cdc/results]                       PASSED [ 35%]
+  - test_all_13_html_routes[/cdc/explainability]                PASSED [ 36%]
+  - test_all_13_html_routes[/cdc/simulator]                     PASSED [ 38%]
+  - test_all_13_html_routes[/cdc/recommendations]               PASSED [ 39%]
+  - test_error_handling_invalid_payload                         PASSED [ 40%]
+  - test_error_handling_not_found                               PASSED [ 42%]
+
+[2/7] tests/test_cdc_assessment.py (8 Tests - All Passed)
+  - test_cdc_model_loaded                                       PASSED [ 43%]
+  - test_cdc_presets_loaded                                     PASSED [ 44%]
+  - test_baseline_cdc_inference                                 PASSED [ 46%]
+  - test_healthy_profile_risk_level                             PASSED [ 47%]
+  - test_dual_cutoff_divergence                                 PASSED [ 48%]
+  - test_cdc_input_validation_boundary_limits                  PASSED [ 50%]
+  - test_cdc_missing_features_rejection                         PASSED [ 51%]
+  - test_cdc_persistence_in_database                            PASSED [ 52%]
+
+[3/7] tests/test_database.py (7 Tests - All Passed)
+  - test_database_file_exists                                   PASSED [ 53%]
+  - test_schema_tables_exist                                    PASSED [ 55%]
+  - test_system_a_schema_columns                                PASSED [ 56%]
+  - test_system_b_schema_columns                                PASSED [ 57%]
+  - test_database_table_segregation_and_namespaces              PASSED [ 59%]
+  - test_json_payload_validity                                  PASSED [ 60%]
+  - test_zero_pii_stored                                        PASSED [ 61%]
+
+[4/7] tests/test_explainability.py (6 Tests - All Passed)
+  - test_system_a_shap_additivity_and_structure                 PASSED [ 63%]
+  - test_system_a_lime_explanation                              PASSED [ 64%]
+  - test_system_a_xai_directional_concordance                  PASSED [ 65%]
+  - test_cdc_shap_additivity_and_features                       PASSED [ 67%]
+  - test_cdc_lime_explanation                                   PASSED [ 68%]
+  - test_cdc_global_shap_importance                             PASSED [ 69%]
+
+[5/7] tests/test_recommendations.py (6 Tests - All Passed)
+  - test_system_a_high_risk_recommendations                     PASSED [ 71%]
+  - test_system_a_low_risk_recommendations                      PASSED [ 72%]
+  - test_cdc_six_lifestyle_domains                              PASSED [ 73%]
+  - test_cdc_non_prescriptive_guardrails                        PASSED [ 75%]
+  - test_cdc_non_judgmental_guardrails                          PASSED [ 76%]
+  - test_clinical_evidence_citations                            PASSED [ 77%]
+
+[6/7] tests/test_simulation.py (11 Tests - All Passed)
+  - test_condition_1_zero_change                                PASSED [ 78%]
+  - test_condition_2_single_improvement                         PASSED [ 80%]
+  - test_condition_3_single_degradation                         PASSED [ 81%]
+  - test_condition_4_multi_feature_improvement                  PASSED [ 82%]
+  - test_condition_5_non_modifiable_age_shift                   PASSED [ 84%]
+  - test_condition_6_boundary_limits                            PASSED [ 85%]
+  - test_condition_7_safe_zero_division                         PASSED [ 86%]
+  - test_condition_8_ordinal_shift                              PASSED [ 88%]
+  - test_condition_9_shap_attribution_delta                     PASSED [ 89%]
+  - test_condition_10_invalid_input_rejection                   PASSED [ 90%]
+  - test_system_a_simulation                                    PASSED [ 92%]
+
+[7/7] tests/test_symptom_assessment.py (6 Tests - All Passed)
+  - test_system_a_model_loaded                                  PASSED [ 93%]
+  - test_high_risk_prediction                                   PASSED [ 94%]
+  - test_low_risk_prediction                                    PASSED [ 96%]
+  - test_moderate_risk_prediction                               PASSED [ 97%]
+  - test_age_boundary_handling                                  PASSED [ 98%]
+  - test_symptom_persistence_in_database                        PASSED [100%]
+
+
+3. BASELINE ASSET CRYPTOGRAPHIC INTEGRITY VERIFICATION (SHA-256)
+----------------------------------------------------------------------------------------------------
+File:     data/raw/diabetes_data_upload.csv
+Expected: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+Actual:   7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137
+Status:   MATCH (VERIFIED INTACT)
+
+File:     models/random_forest.pkl
+Expected: a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+Actual:   a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6
+Status:   MATCH (VERIFIED INTACT)
+
+File:     data/raw/diabetes_binary_health_indicators_BRFSS2015.csv
+Expected: 19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+Actual:   19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0
+Status:   MATCH (VERIFIED INTACT)
+
+File:     models/cdc/champion_cdc_model.pkl
+Expected: efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c
+Actual:   efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c
+Status:   MATCH (VERIFIED INTACT)
+
+
+4. DATABASE SEGREGATION AUDIT
+----------------------------------------------------------------------------------------------------
+Database Location: C:\DiaPredict-X\data\assessment_history.db
+Table: assessment_history (System A)       -> 88 records (Namespace leakage: 0)
+Table: cdc_assessment_history (System B)   -> 135 records (Namespace leakage: 0)
+Cross-table ID or Feature Pollution:       0.000% (Zero Leakage)
+
+
+5. CONCLUSION
+----------------------------------------------------------------------------------------------------
+All 76 tests in the automated verification suite pass with 100% success.
+Baseline datasets and trained model pipelines are 100% cryptographically preserved.
+Database tables are completely isolated.
+The system is fully verified and stable.
+====================================================================================================
+

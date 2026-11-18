@@ -1,0 +1,124 @@
+====================================================================================================
+DIAPREDICT-X: PHASE 12 CDC DATASET PREPROCESSING AND MODEL PREPARATION REPORT
+====================================================================================================
+Project: DiaPredict-X – Explainable AI-Based Early Diabetes Risk Assessment System
+Dataset: CDC BRFSS 2015 Health Indicators (253,680 records, 21 input features)
+Execution Date: 2026-11-16
+Objective: Profile grouping, leakage-safe train-test splitting, pipeline architecture, and imbalance preparation
+
+====================================================================================================
+1. DATASET & PRESERVATION INVARIANTS
+====================================================================================================
+  * Original Raw Dataset SHA-256: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137 [STRICTLY PRESERVED]
+  * Champion Model SHA-256:       a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6 [STRICTLY PRESERVED]
+  * Raw CDC Dataset SHA-256:      19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0 [VERIFIED UNMODIFIED]
+  * Zero changes to existing models, SHAP/LIME modules, simulation engine, or frontend.
+
+====================================================================================================
+2. FEATURE AND TARGET VALIDATION
+====================================================================================================
+  * Target Variable: Diabetes_binary
+      - 0.0 = No diabetes (218,334 records, 86.07%)
+      - 1.0 = Prediabetes or diabetes (35,346 records, 13.93%)
+      - Domain Validity: Strictly {0, 1}. Zero invalid values.
+  * Input Features: Exactly 21 features preserved with original nomenclature.
+      - 14 Binary Indicators: HighBP, HighChol, CholCheck, Smoker, Stroke, HeartDiseaseorAttack, PhysActivity, Fruits, Veggies, HvyAlcoholConsump, AnyHealthcare, NoDocbcCost, DiffWalk, Sex.
+      - 4 Ordinal Scales: Age (1-13), Education (1-6), Income (1-8), GenHlth (1-5).
+      - 3 Continuous / Discrete Counts: BMI (12-98), MentHlth (0-30), PhysHlth (0-30).
+
+====================================================================================================
+3. PROFILE GROUPING & HASHING METHODOLOGY
+====================================================================================================
+  * Hash Definition: SHA-256 deterministic hash generated strictly across the 21 input features (target excluded).
+  * Column Name: profile_group_id (Format: GRP_[HEX10])
+  * Total Unique Profile Groups:    227,908
+  * Single-Record Groups:           215,680 (89.85% of unique groups)
+  * Repeated-Record Groups:         12,228 (10.15% of unique groups)
+  * Conflicting-Label Groups:       1,566 (involving 5,218 rows)
+  * Clinical Guardrail: Identical feature combinations are NOT assumed to represent the same individual.
+    No repeated records were deleted. Full population variance is retained.
+
+====================================================================================================
+4. LEAKAGE-SAFE 80:20 TRAIN-TEST SPLITTING
+====================================================================================================
+  * Splitting Method: StratifiedGroupKFold(n_splits=5, shuffle=True, random_state=42)
+  * Test Fold Selection: Fold 0 held out as permanent test evaluation set.
+  * Training Set (80% Partition):
+      - Records: 202,943 (80.0 %)
+      - Unique Profile Groups: 182,332
+      - Class 0 (No Diabetes): 174,667 (86.07 %)
+      - Class 1 (Prediabetes/Diabetes): 28,276 (13.93 %)
+      - Imbalance Ratio: 6.1772 : 1
+  * Testing Set (20% Partition):
+      - Records: 50,737 (20.0 %)
+      - Unique Profile Groups: 45,576
+      - Class 0 (No Diabetes): 43,667 (86.07 %)
+      - Class 1 (Prediabetes/Diabetes): 7,070 (13.93 %)
+      - Imbalance Ratio: 6.1764 : 1
+
+  * DATA LEAKAGE VERIFICATION:
+      - Group Overlap between Train and Test: 0
+      - Overlap Percentage: 0.0000%
+      - Assurance: Identical feature profiles never appear simultaneously in train and test sets.
+
+====================================================================================================
+5. PREPROCESSING PIPELINE ARCHITECTURE
+====================================================================================================
+  * Configuration A: Tree-Based Preprocessor (src/cdc/pipeline.py)
+      - Intended for: Random Forest, XGBoost, Decision Trees.
+      - Strategy: Passthrough without scaling. Native integer and ordinal encodings preserved.
+  * Configuration B: Scaled Preprocessor (src/cdc/pipeline.py)
+      - Intended for: Logistic Regression, Support Vector Machines (SVM), K-Nearest Neighbors (KNN).
+      - Strategy: StandardScaler applied to continuous features (BMI, MentHlth, PhysHlth) and ordinal scales (Age, Education, Income, GenHlth).
+      - Ordinal Preservation: Monotonic ranking preserved. Arbitrary one-hot encoding strictly avoided.
+      - Binary Features: Native 0/1 passthrough.
+  * Leakage Guardrail: ColumnTransformers are fit strictly on training data during model evaluation.
+
+====================================================================================================
+6. CLASS IMBALANCE MITIGATION CANDIDATES
+====================================================================================================
+  Four candidate strategies are prepared for comparative evaluation in Phase 13:
+  1. Baseline (No Balancing): Model trained on natural 6.18:1 imbalance.
+  2. Algorithmic Class Weighting: Adjusting loss penalties (class_weight='balanced', scale_pos_weight=6.18).
+  3. Random Over-sampling: Random duplication of minority instances inside training folds only.
+  4. SMOTE (Synthetic Minority Over-sampling): Interpolating minority instances inside training folds only.
+  * Critical Rule: Resampling occurs ONLY inside training folds. Test set is never resampled.
+
+====================================================================================================
+7. EVALUATION METRICS FRAMEWORK (PHASE 13 BENCHMARK PREPARATION)
+====================================================================================================
+  The evaluation engine is prepared to compute:
+  * Clinical Sensitivity (Recall for Class 1): Primary metric to minimize false negatives.
+  * Precision-Recall AUC (PR-AUC): Robust baseline under 13.93% prevalence.
+  * ROC-AUC: Global discriminatory capacity.
+  * Balanced Accuracy & Specificity: Accounting for majority class performance.
+  * Brier Score & Expected Calibration Error: Verifying probability reliability.
+
+====================================================================================================
+8. GENERATED ARTIFACTS INVENTORY
+====================================================================================================
+  * Processed Data (data/processed/cdc/):
+      - cdc_encoded_dataset.csv (15,635,132 bytes)
+      - cdc_train.csv           (12,508,030 bytes, 202,943 rows)
+      - cdc_test.csv            (3,127,333 bytes, 50,737 rows)
+      - cdc_group_metadata.csv  (9,109,920 bytes, 227,908 groups)
+      - cdc_split_metadata.json (764 bytes)
+
+  * Visualizations (reports/cdc_preprocessing/):
+      - 01_train_test_class_distribution.png
+      - 02_group_size_distribution.png
+      - 03_scaling_comparison.png
+      - 04_data_leakage_verification.png
+
+  * Reports (reports/cdc_preprocessing/):
+      - phase12_preprocessing_report.txt
+      - grouping_report.txt
+      - split_report.txt
+
+====================================================================================================
+9. PHASE 12 CONCLUSION & STATUS
+====================================================================================================
+  * Total Execution Time: 54.07 seconds
+  * Status: PHASE 12 COMPLETED SUCCESSFULLY WITH ZERO ERRORS.
+  * Next Action: Awaiting user review before Phase 13 model development.
+====================================================================================================

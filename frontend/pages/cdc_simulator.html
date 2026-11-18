@@ -1,0 +1,458 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>CDC What-If Simulator | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://cdn.plot.ly/plotly-2.35.2.min.js"></script>
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Dual-Model XAI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item active">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini">
+          <div class="badge-title">CDC Champion: XGBoost</div>
+          <div>ROC-AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+          <div style="font-size: 0.68rem; color: var(--text-muted);">253,680 CDC BRFSS Validated</div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>CDC Lifestyle What-If Sensitivity Simulator</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container" style="position: relative;">
+        <!-- Loading Overlay -->
+        <div id="cdcSimLoadingOverlay" class="loading-overlay" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(13,43,69,0.7); z-index:9999; align-items:center; justify-content:center; flex-direction:column; color:white;">
+          <div class="loading-spinner" style="width:50px; height:50px; border:4px solid rgba(255,255,255,0.3); border-top-color:white; border-radius:50%; animation:spin 0.8s linear infinite; margin-bottom:16px;"></div>
+          <div style="font-weight: 700; font-size: 1.1rem; margin-bottom: 6px;">Executing CDC What-If Sensitivity Simulation...</div>
+          <div style="font-size: 0.85rem; color: rgba(255,255,255,0.85);">Evaluating modified scenario through XGBoost pipeline and computing &Delta;&phi; shifts</div>
+        </div>
+
+        <!-- Banner -->
+        <div class="header-banner" style="background: linear-gradient(135deg, #0D2B45, #1E3A8A);">
+          <div>
+            <h1>🧪 CDC Lifestyle What-If Sensitivity Simulator</h1>
+            <p>Simulate lifestyle modifications (exercise, diet, BMI, blood pressure) and observe model risk probability shifts.</p>
+          </div>
+          <div class="clinical-badge" style="background: rgba(255,255,255,0.2);">&Delta;P &amp; &Delta;&phi; Sensitivity</div>
+        </div>
+
+        <!-- Non-Causal Sensitivity Warning -->
+        <div class="disclaimer-danger" style="margin-bottom: 24px;">
+          <strong>CRITICAL SENSITIVITY NOTICE:</strong> Modifying lifestyle parameters in this simulator is an algorithmic sensitivity experiment. It reflects model gradient shifts (&Delta;P) on survey responses and DOES NOT constitute direct medical advice or guarantee clinical outcome changes. Never discontinue medication or alter medical therapy without a physician.
+        </div>
+
+        <!-- Section 1: Configure Modified Inputs -->
+        <div class="card" style="margin-bottom: 28px;">
+          <div class="card-header">
+            <h3><i data-lucide="sliders" style="color: var(--primary-blue);"></i> 1. Configure Modified What-If Scenario</h3>
+            <div style="display: flex; gap: 8px;">
+              <button type="button" id="btnSyncWithBaseline" class="btn btn-outline" style="font-size: 0.82rem;">
+                <i data-lucide="rotate-ccw"></i> Reset to Baseline
+              </button>
+            </div>
+          </div>
+          <p style="margin-bottom: 20px; font-size: 0.9rem;">
+            Modify lifestyle factors below to assess how the CDC XGBoost champion model adjusts risk probability relative to your baseline assessment.
+          </p>
+
+          <form id="cdcSimForm">
+            <div class="grid-3" style="gap: 20px;">
+              <!-- Col 1: Cardiovascular & Biometrics -->
+              <div class="card" style="background:#FAFCFE; padding: 18px;">
+                <h4 style="margin-bottom: 14px; color:var(--dark-blue); font-size:0.95rem;">Cardiovascular &amp; Biometrics</h4>
+
+                <!-- BMI -->
+                <div class="form-group">
+                  <label class="form-label" for="sim_BMI">BMI (kg/m²):</label>
+                  <div style="display:flex; gap:8px; align-items:center;">
+                    <input type="number" id="sim_BMI" class="form-input" min="12" max="98" step="0.1" value="28.0" style="font-weight:700;">
+                    <span id="simBMIBadge" class="risk-badge risk-badge-mod" style="font-size:0.75rem;">Overweight</span>
+                  </div>
+                </div>
+
+                <!-- HighBP -->
+                <div class="form-group">
+                  <label class="form-label">High Blood Pressure:</label>
+                  <div class="segmented-control" data-field="sim_HighBP">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_HighBP" value="0">
+                </div>
+
+                <!-- HighChol -->
+                <div class="form-group">
+                  <label class="form-label">High Cholesterol:</label>
+                  <div class="segmented-control" data-field="sim_HighChol">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_HighChol" value="0">
+                </div>
+
+                <!-- CholCheck -->
+                <div class="form-group">
+                  <label class="form-label">Cholesterol Checked (5 yrs):</label>
+                  <div class="segmented-control" data-field="sim_CholCheck">
+                    <button type="button" class="segment-btn no" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes active" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_CholCheck" value="1">
+                </div>
+
+                <!-- Stroke -->
+                <div class="form-group">
+                  <label class="form-label">Stroke History:</label>
+                  <div class="segmented-control" data-field="sim_Stroke">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_Stroke" value="0">
+                </div>
+
+                <!-- HeartDiseaseorAttack -->
+                <div class="form-group">
+                  <label class="form-label">Heart Disease / Attack:</label>
+                  <div class="segmented-control" data-field="sim_HeartDiseaseorAttack">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_HeartDiseaseorAttack" value="0">
+                </div>
+              </div>
+
+              <!-- Col 2: Lifestyle & Nutrition -->
+              <div class="card" style="background:#FAFCFE; padding: 18px;">
+                <h4 style="margin-bottom: 14px; color:var(--dark-blue); font-size:0.95rem;">Lifestyle &amp; Nutrition</h4>
+
+                <!-- PhysActivity -->
+                <div class="form-group">
+                  <label class="form-label">Physical Activity (30d):</label>
+                  <div class="segmented-control" data-field="sim_PhysActivity">
+                    <button type="button" class="segment-btn no" data-val="0">Sedentary</button>
+                    <button type="button" class="segment-btn yes active" data-val="1">Active</button>
+                  </div>
+                  <input type="hidden" id="sim_PhysActivity" value="1">
+                </div>
+
+                <!-- Fruits -->
+                <div class="form-group">
+                  <label class="form-label">Fruits &ge;1/day:</label>
+                  <div class="segmented-control" data-field="sim_Fruits">
+                    <button type="button" class="segment-btn no" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes active" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_Fruits" value="1">
+                </div>
+
+                <!-- Veggies -->
+                <div class="form-group">
+                  <label class="form-label">Vegetables &ge;1/day:</label>
+                  <div class="segmented-control" data-field="sim_Veggies">
+                    <button type="button" class="segment-btn no" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes active" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_Veggies" value="1">
+                </div>
+
+                <!-- Smoker -->
+                <div class="form-group">
+                  <label class="form-label">Smoker (&ge;100 cigs):</label>
+                  <div class="segmented-control" data-field="sim_Smoker">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_Smoker" value="0">
+                </div>
+
+                <!-- HvyAlcoholConsump -->
+                <div class="form-group">
+                  <label class="form-label">Heavy Alcohol Consumption:</label>
+                  <div class="segmented-control" data-field="sim_HvyAlcoholConsump">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_HvyAlcoholConsump" value="0">
+                </div>
+
+                <!-- DiffWalk -->
+                <div class="form-group">
+                  <label class="form-label">Difficulty Walking:</label>
+                  <div class="segmented-control" data-field="sim_DiffWalk">
+                    <button type="button" class="segment-btn no active" data-val="0">No</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Yes</button>
+                  </div>
+                  <input type="hidden" id="sim_DiffWalk" value="0">
+                </div>
+              </div>
+
+              <!-- Col 3: General Health & Demographics -->
+              <div class="card" style="background:#FAFCFE; padding: 18px;">
+                <h4 style="margin-bottom: 14px; color:var(--dark-blue); font-size:0.95rem;">General Health &amp; Access</h4>
+
+                <!-- GenHlth -->
+                <div class="form-group">
+                  <label class="form-label" for="sim_GenHlth">General Health Rating:</label>
+                  <select id="sim_GenHlth" class="form-select">
+                    <option value="1">1: Excellent</option>
+                    <option value="2" selected>2: Very Good</option>
+                    <option value="3">3: Good</option>
+                    <option value="4">4: Fair</option>
+                    <option value="5">5: Poor</option>
+                  </select>
+                </div>
+
+                <!-- PhysHlth -->
+                <div class="form-group">
+                  <label class="form-label" for="sim_PhysHlth">Physical Illness Days (0–30):</label>
+                  <input type="number" id="sim_PhysHlth" class="form-input" min="0" max="30" value="0">
+                </div>
+
+                <!-- MentHlth -->
+                <div class="form-group">
+                  <label class="form-label" for="sim_MentHlth">Mental Stress Days (0–30):</label>
+                  <input type="number" id="sim_MentHlth" class="form-input" min="0" max="30" value="0">
+                </div>
+
+                <!-- Age -->
+                <div class="form-group">
+                  <label class="form-label" for="sim_Age">Age Bracket:</label>
+                  <select id="sim_Age" class="form-select">
+                    <option value="1">1: 18–24</option>
+                    <option value="2">2: 25–29</option>
+                    <option value="3">3: 30–34</option>
+                    <option value="4">4: 35–39</option>
+                    <option value="5">5: 40–44</option>
+                    <option value="6">6: 45–49</option>
+                    <option value="7" selected>7: 50–54</option>
+                    <option value="8">8: 55–59</option>
+                    <option value="9">9: 60–64</option>
+                    <option value="10">10: 65–69</option>
+                    <option value="11">11: 70–74</option>
+                    <option value="12">12: 75–79</option>
+                    <option value="13">13: 80+</option>
+                  </select>
+                </div>
+
+                <!-- Sex -->
+                <div class="form-group">
+                  <label class="form-label">Biological Sex:</label>
+                  <div class="segmented-control" data-field="sim_Sex">
+                    <button type="button" class="segment-btn no active" data-val="0">Female</button>
+                    <button type="button" class="segment-btn yes" data-val="1">Male</button>
+                  </div>
+                  <input type="hidden" id="sim_Sex" value="0">
+                </div>
+
+                <!-- Education & Income & Healthcare (Hidden inputs populated with default/baseline) -->
+                <input type="hidden" id="sim_Education" value="5">
+                <input type="hidden" id="sim_Income" value="6">
+                <input type="hidden" id="sim_AnyHealthcare" value="1">
+                <input type="hidden" id="sim_NoDocbcCost" value="0">
+              </div>
+            </div>
+
+            <!-- Run Simulation Button -->
+            <div style="margin-top: 24px; text-align: center;">
+              <button type="button" id="btnRunCDCSimulation" class="btn btn-primary" style="background: var(--dark-blue); font-size: 1.05rem; padding: 12px 36px;">
+                <i data-lucide="play"></i> Execute CDC What-If Simulation &rarr;
+              </button>
+            </div>
+          </form>
+        </div>
+
+        <!-- Section 2: Simulation Results Output -->
+        <div id="cdcSimResultsSection" style="display: none;">
+          <!-- Required Sensitivity Notice -->
+          <div class="disclaimer-warning" style="margin-bottom: 20px;">
+            <strong>Simulation Sensitivity Notice:</strong> The What-If simulator modifies selected input features and calculates how the model's predicted probability changes. These results describe model sensitivity to hypothetical input changes. They do not establish that making the corresponding real-world changes will produce the displayed reduction in diabetes risk.
+          </div>
+
+          <!-- KPI Metrics Row -->
+          <div class="grid-4" style="margin-bottom: 24px;">
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">Baseline Model Probability</div>
+              <div id="simKpiBaselineProb" class="metric-value" style="color: var(--dark-blue);">--</div>
+              <div id="simKpiBaselineClass" style="font-size: 0.75rem; color: var(--text-muted);">--</div>
+            </div>
+
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">Modified Scenario Model Probability</div>
+              <div id="simKpiModifiedProb" class="metric-value" style="color: var(--primary-blue);">--</div>
+              <div id="simKpiModifiedClass" style="font-size: 0.75rem; color: var(--text-muted);">--</div>
+            </div>
+
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">Difference in Predicted Probability</div>
+              <div id="simKpiDeltaP" class="metric-value">--</div>
+              <div id="simKpiRelChange" style="font-size: 0.75rem; color: var(--text-muted);">--</div>
+            </div>
+
+            <div class="metric-card" style="text-align: center;">
+              <div class="metric-title">Changed Parameters</div>
+              <div id="simKpiChangedCount" class="metric-value" style="color: var(--dark-blue);">0</div>
+              <div style="font-size: 0.75rem; color: var(--text-muted);">Perturbations tested</div>
+            </div>
+          </div>
+
+          <!-- Probability Comparison Chart & Changed Features -->
+          <div class="grid-col-1-2" style="gap: 24px; margin-bottom: 28px;">
+            <div class="card">
+              <div class="card-header">
+                <h3><i data-lucide="bar-chart" style="color: var(--primary-blue);"></i> Risk Probability Comparison</h3>
+              </div>
+              <div id="cdcSimCompareChart" style="width: 100%; min-height: 280px;"></div>
+            </div>
+
+            <div class="card">
+              <div class="card-header">
+                <h3><i data-lucide="diff" style="color: var(--primary-blue);"></i> Changed Features Detail</h3>
+                <span class="card-subtitle">Direct parameter modifications</span>
+              </div>
+              <div class="table-container" style="max-height: 280px; overflow-y: auto;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.85rem;">
+                  <thead>
+                    <tr style="background:#F8FAFC; border-bottom:2px solid var(--border-color); text-align:left;">
+                      <th style="padding:8px 10px;">Feature</th>
+                      <th style="padding:8px 10px;">Baseline Value</th>
+                      <th style="padding:8px 10px;">Modified Value</th>
+                      <th style="padding:8px 10px;">Directional Effect</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cdcChangedFeaturesTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- SHAP Attribution Shifts Table -->
+          <div class="card" style="margin-bottom: 28px;">
+            <div class="card-header">
+              <h3><i data-lucide="sparkles" style="color: var(--primary-blue);"></i> SHAP Attribution Shifts (&Delta;&phi; = &phi;ₘₒ𝒹 - &phi;ᵦₐₛₑ)</h3>
+              <span class="card-subtitle">Quantifying how the model's internal feature attributions shifted</span>
+            </div>
+            <div class="grid-col-14-10" style="gap: 24px;">
+              <div>
+                <div id="cdcShapShiftsChart" style="width: 100%; min-height: 380px;"></div>
+              </div>
+              <div class="table-container" style="max-height: 380px; overflow-y: auto;">
+                <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.84rem;">
+                  <thead>
+                    <tr style="background:#F8FAFC; border-bottom:2px solid var(--border-color); text-align:left;">
+                      <th style="padding:8px 10px;">Feature</th>
+                      <th style="padding:8px 10px;">Baseline &phi;</th>
+                      <th style="padding:8px 10px;">Modified &phi;</th>
+                      <th style="padding:8px 10px;">&Delta;&phi; Shift</th>
+                    </tr>
+                  </thead>
+                  <tbody id="cdcShapShiftsTable"></tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <style>
+    @keyframes spin { to { transform: rotate(360deg); } }
+  </style>
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/cdc_simulator.js"></script>
+</body>
+</html>
+

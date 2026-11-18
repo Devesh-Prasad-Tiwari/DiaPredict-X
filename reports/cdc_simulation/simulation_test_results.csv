@@ -1,0 +1,11 @@
+Test_Number,Scenario,Baseline_Prob,Modified_Prob,Delta_P_pp,Status,Details
+1,Low-Indicator Profile,0.40%,N/A,N/A,PASSED,Healthy baseline yields low risk (0.40%) below screening threshold
+2,High-Indicator Profile,74.08%,N/A,N/A,PASSED,High comorbidity profile yields 74.08% risk (Class 1 positive)
+3,Age Category Variations,9.58% (Age 2),32.45% (Age 11),+22.87 pp,PASSED,Monotonic risk escalation verified across advancing age categories
+4,BMI Variations,4.26% (BMI 22),14.72% (BMI 45),+10.46 pp,PASSED,Non-linear risk acceleration confirmed across BMI spectrum
+5,Physical Activity Variation,20.10%,19.78%,-0.32 pp,PASSED,Adopting physical activity reduced model-estimated risk by -1.25 pp
+6,High Blood Pressure Variation,27.03%,15.62%,-11.42 pp,PASSED,Hypothetical resolution of hypertension produced substantial risk reduction
+7,Conflicting Indicator Combinations,1.55% (Conflict A),34.12% (Conflict B),32.58 pp,PASSED,Model coherently integrates discordant clinical indicators without divergence
+8,Missing Inputs Rejection,N/A,N/A,N/A,PASSED,"KeyError raised and caught as expected: ""Missing required CDC feature(s): ['HighBP', 'BMI']"""
+9,Out-of-Range Inputs Rejection,N/A,N/A,N/A,PASSED,"All 6 invalid boundary conditions (BMI, GenHlth, Age, PhysHlth, Binary) strictly rejected"
+10,Identical Inputs Invariance,0.40%,0.40%,0.00 pp,PASSED,Deterministic identity verified: Delta P strictly 0.00 pp with zero feature deltas

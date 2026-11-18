@@ -1,0 +1,266 @@
+====================================================================================================
+DIAPREDICT-X: PHASE 11 CDC DATASET INSPECTION AND VALIDATION REPORT
+====================================================================================================
+Project: DiaPredict-X – Explainable AI-Based Early Diabetes Risk Assessment System
+Dataset: CDC Behavioral Risk Factor Surveillance System (BRFSS) 2015 Health Indicators
+File Path: data/raw/diabetes_binary_health_indicators_BRFSS2015.csv
+Evaluation Date: 2026-11-16
+Objective: Comprehensive structural inspection, target analysis, feature profiling, and data quality audit
+
+====================================================================================================
+1. DATASET OVERVIEW & PROVENANCE
+====================================================================================================
+  * Dataset Name: Behavioral Risk Factor Surveillance System (BRFSS) 2015 - Diabetes Binary Health Indicators
+  * Originating Agency: Centers for Disease Control and Prevention (CDC), U.S. Department of Health and Human Services
+  * Hosting Archive: UCI Machine Learning Repository / Kaggle Public Health Analytics Archive
+  * Survey Methodology: Annual landline and cellular telephone survey collecting self-reported health-related risk behaviors, chronic health conditions, and preventive services usage.
+  * Survey Scope: Non-institutionalized U.S. adult population (aged 18 and older).
+  * Primary Purpose: Population-level chronic disease surveillance and health risk modeling.
+
+====================================================================================================
+2. ACTUAL DATASET SIZE & METRICS
+====================================================================================================
+  * Physical File Size: 21.68 MB (22,738,154 bytes)
+  * Total Survey Records (Rows): 253,680
+  * Total Columns: 22
+  * Input Features: 21
+  * Target Variable: Diabetes_binary
+  * Data Representation: 100% numerical float64 matrix (all discrete codes and ordinal scales)
+
+====================================================================================================
+3. FEATURE LIST & OFFICIAL CDC CODEBOOK DEFINITIONS
+====================================================================================================
+  * Diabetes_binary:
+      - Description: Diabetes status indicator (0 = No diabetes, 1 = Prediabetes or diabetes).
+      - Variable Type: Binary Target
+      - Scale / Range: 0: No diabetes (healthy/control), 1: Prediabetes or diabetes mellitus
+      - CDC Source Variable: _RFHYPE5 / DIABETE3 (Recoded)
+  * HighBP:
+      - Description: High blood pressure diagnosis by healthcare professional.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No high BP, 1: High BP diagnosed
+      - CDC Source Variable: _RFHYPE5
+  * HighChol:
+      - Description: High blood cholesterol diagnosis by healthcare professional.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No high cholesterol, 1: High cholesterol diagnosed
+      - CDC Source Variable: TOLDHI2
+  * CholCheck:
+      - Description: Cholesterol check performed within past five years.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No check in 5 years, 1: Checked within 5 years
+      - CDC Source Variable: _CHOLCHK
+  * BMI:
+      - Description: Body Mass Index calculated as weight (kg) / [height (m)]^2.
+      - Variable Type: Continuous / Integer
+      - Scale / Range: Range: 12.0 to 98.0 kg/m²
+      - CDC Source Variable: _BMI5
+  * Smoker:
+      - Description: Have you smoked at least 100 cigarettes in your entire life? (~5 packs).
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: SMOKE100
+  * Stroke:
+      - Description: Ever told you had a stroke by a medical professional.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: CVDSTRK3
+  * HeartDiseaseorAttack:
+      - Description: Ever told you had coronary heart disease (CHD) or myocardial infarction (MI).
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: _MICHD
+  * PhysActivity:
+      - Description: Physical activity or exercise during the past 30 days other than regular job.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: _TOTINDA
+  * Fruits:
+      - Description: Consume fruit 1 or more times per day.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: _FRTLT1
+  * Veggies:
+      - Description: Consume dark green or other vegetables 1 or more times per day.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: _VEGLT1
+  * HvyAlcoholConsump:
+      - Description: Heavy alcohol consumption (Adult men >14 drinks/week, women >7 drinks/week).
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: _DRNKDY4
+  * AnyHealthcare:
+      - Description: Have any kind of healthcare coverage (health insurance, HMO, Medicare, etc.).
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: HLTHPLN1
+  * NoDocbcCost:
+      - Description: Needed to see a doctor in past 12 months but could not because of cost.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: MEDCOST
+  * GenHlth:
+      - Description: Self-rated general health status on an ordinal 5-point Likert scale.
+      - Variable Type: Ordinal Scale (1-5)
+      - Scale / Range: 1: Excellent, 2: Very Good, 3: Good, 4: Fair, 5: Poor
+      - CDC Source Variable: GENHLTH
+  * MentHlth:
+      - Description: Number of days in past 30 days mental health was not good (stress, depression).
+      - Variable Type: Discrete Count (0-30)
+      - Scale / Range: 0 to 30 days
+      - CDC Source Variable: MENTHLTH
+  * PhysHlth:
+      - Description: Number of days in past 30 days physical illness or injury occurred.
+      - Variable Type: Discrete Count (0-30)
+      - Scale / Range: 0 to 30 days
+      - CDC Source Variable: PHYSHLTH
+  * DiffWalk:
+      - Description: Serious difficulty walking or climbing stairs.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: No, 1: Yes
+      - CDC Source Variable: DIFFWALK
+  * Sex:
+      - Description: Biological sex of survey respondent.
+      - Variable Type: Binary Feature
+      - Scale / Range: 0: Female, 1: Male
+      - CDC Source Variable: SEX
+  * Age:
+      - Description: 13-level ordinal age category (binned in 5-year intervals).
+      - Variable Type: Ordinal Category (1-13)
+      - Scale / Range: 1: 18-24, 2: 25-29, 3: 30-34, 4: 35-39, 5: 40-44, 6: 45-49, 7: 50-54, 8: 55-59, 9: 60-64, 10: 65-69, 11: 70-74, 12: 75-79, 13: 80+
+      - CDC Source Variable: _AGEG5YR
+  * Education:
+      - Description: Highest level of education completed on an ordinal 6-point scale.
+      - Variable Type: Ordinal Category (1-6)
+      - Scale / Range: 1: Never attended / KG, 2: Elementary (1-8), 3: Some high school (9-11), 4: High school graduate / GED, 5: Some college / Tech, 6: College graduate (4+ yrs)
+      - CDC Source Variable: _EDUCAG
+  * Income:
+      - Description: Annual household income from all sources on an 8-point ordinal scale.
+      - Variable Type: Ordinal Category (1-8)
+      - Scale / Range: 1: <$10k, 2: $10k-<$15k, 3: $15k-<$20k, 4: $20k-<$25k, 5: $25k-<$35k, 6: $35k-<$50k, 7: $50k-<$75k, 8: $75k+
+      - CDC Source Variable: _INCOMG
+
+====================================================================================================
+4. TARGET VARIABLE ANALYSIS (Diabetes_binary)
+====================================================================================================
+  Target Variable Definition:
+    0.0 = No diabetes (healthy control respondent)
+    1.0 = Prediabetes or diagnosed diabetes
+
+  CRITICAL CLINICAL & EPIDEMIOLOGICAL DISTINCTION:
+    Class 1 MUST NOT be described as confirmed diabetes only. In the BRFSS 2015 binary recoding,
+    respondents diagnosed with prediabetes or borderline diabetes are grouped together with diagnosed
+    diabetes cases into Class 1.0. This makes the target a broad glycemic impairment indicator.
+
+  * Class 0 (No Diabetes):             218,334 respondents (86.07 %)
+  * Class 1 (Prediabetes or Diabetes): 35,346 respondents (13.93 %)
+  * Total Evaluated:                   253,680 respondents
+  * Class Imbalance Ratio:             6.177 : 1 (Majority Class 0 to Minority Class 1)
+
+====================================================================================================
+5. MISSING VALUE AUDIT
+====================================================================================================
+  * Total Missing / Null / NaN Values: 0
+  * Total Infinite Values:             0
+  * Dataset Completeness:              100.0 %
+  * Conclusion: Zero missing values. No imputation required.
+
+====================================================================================================
+6. DUPLICATE INVESTIGATION & REPEATED FEATURE PROFILES
+====================================================================================================
+  * Exact Duplicate Rows (including target): 24,206 rows (9.54 % of dataset)
+  * Distinct Unique Rows:                   229,474 rows
+  * Unique Feature Profiles (excl. target): 227,908 distinct combinations
+  * Rows Sharing Feature Profiles:          38,000 rows
+  * Conflicting Feature Profiles:           1,566 profiles (5,218 rows)
+  * Consistent Repeated Profiles:           10,662 profiles (32,782 rows)
+
+  Target Stratification Comparison (Before vs After Theoretical Exact Deduplication):
+    - Before Deduplication: Class 0 = 86.07%, Class 1 = 13.93%, Ratio = 6.177:1
+    - After Deduplication:  Class 0 = 84.71%, Class 1 = 15.29%, Ratio = 5.5383:1
+  * Key Finding: Exact deduplication shifts class 1 proportion by less than 1.4 percentage points.
+  * Recommendation: DO NOT delete duplicate rows. In large-scale discrete surveys, repeated combinations represent real population prevalence.
+
+====================================================================================================
+7. DATA QUALITY & PHYSIOLOGICAL BOUNDS AUDIT
+====================================================================================================
+  * Boundary Violations: None (True)
+  * Constant / Single-Value Features: None (0 features)
+  * BMI Distribution Characteristics:
+      - Min: 12.0, Max: 98.0
+      - Median: 27.0, Mean: 28.38
+      - Percentiles: P5=20.0, P25=24.0, P75=31.0, P95=40.0, P99=50.0
+      - Obese Population (BMI >= 30): 87,851 (34.6 %)
+      - Extreme Obesity (BMI > 70):   584 (0.23 %)
+
+====================================================================================================
+8. CORRELATION & FEATURE RELEVANCE ANALYSIS
+====================================================================================================
+  Top Positive Predictors of Diabetes Status (Pearson r):
+    - GenHlth               : r = +0.2936
+    - HighBP                : r = +0.2631
+    - DiffWalk              : r = +0.2183
+    - BMI                   : r = +0.2168
+    - HighChol              : r = +0.2003
+    - Age                   : r = +0.1774
+    - HeartDiseaseorAttack  : r = +0.1773
+    - PhysHlth              : r = +0.1713
+    - Stroke                : r = +0.1058
+
+  Top Protective / Inversely Correlated Indicators:
+    - Income                : r = -0.1639
+    - Education             : r = -0.1245
+    - PhysActivity          : r = -0.1181
+    - HvyAlcoholConsump     : r = -0.0571
+    - Veggies               : r = -0.0566
+    - Fruits                : r = -0.0408
+
+  Multicollinearity Audit:
+    - Maximum feature-to-feature correlation observed: PhysHlth vs GenHlth (r = +0.5244).
+    - No feature pairs exceed |r| > 0.80. Zero severe multicollinearity detected.
+
+====================================================================================================
+9. DATASET LIMITATIONS & POPULATION SCOPE
+====================================================================================================
+  1. Self-Reported Survey Bias: All indicators (diagnosed diabetes, BP, cholesterol, activity) are self-reported via telephone.
+  2. Lack of Undiagnosed Diabetes: Individuals with unmonitored hyperglycemia who have never been screened may erroneously report Class 0.
+  3. Coarse Categorical Granularity: Age (binned into 13 5-year brackets), Income (8 brackets), and Education (6 levels) restrict continuous modeling.
+  4. Cross-Sectional Design: Data captures a single time snapshot (2015). Longitudinal causality cannot be inferred.
+  5. Institutional Exclusion: Homeless, hospitalized, institutionalized, and non-telephone populations are omitted.
+
+====================================================================================================
+10. CRYPTOGRAPHIC DATA INTEGRITY VERIFICATION
+====================================================================================================
+  * Original Dataset (diabetes_data_upload.csv): 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137 [CONFIRMED UNCHANGED]
+  * Champion Model (random_forest.pkl):           a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6 [CONFIRMED UNCHANGED]
+  * New CDC Dataset:                              19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0 [VERIFIED]
+
+====================================================================================================
+11. LIST OF GENERATED ARTIFACTS & VISUALIZATIONS
+====================================================================================================
+  * Reports:
+      - reports/cdc_dataset/phase11_dataset_report.txt (This unified report)
+      - reports/cdc_dataset/dataset_inspection_report.txt
+      - reports/cdc_dataset/data_quality_report.txt
+  * Data Tables:
+      - reports/cdc_dataset/feature_analysis.csv
+      - reports/cdc_dataset/class_distribution.csv
+  * Generated Charts:
+      - reports/cdc_dataset/01_target_class_distribution.png
+      - reports/cdc_dataset/02_feature_correlation_heatmap.png
+      - reports/cdc_dataset/03_feature_correlations_with_target.png
+      - reports/cdc_dataset/04_bmi_distribution.png
+      - reports/cdc_dataset/05_age_distribution.png
+      - reports/cdc_dataset/06_high_blood_pressure_distribution.png
+      - reports/cdc_dataset/07_high_cholesterol_distribution.png
+      - reports/cdc_dataset/08_physical_activity_distribution.png
+      - reports/cdc_dataset/09_diabetes_class_comparison.png
+
+====================================================================================================
+12. UNRESOLVED ISSUES & PHASE 11 CONCLUSION
+====================================================================================================
+  * Unresolved Issues: None. All 253,680 records successfully validated with 0 errors.
+  * Phase Status: Phase 11 Inspection and Validation Complete.
+  * Next Action: Await user review before starting any subsequent phases.
+====================================================================================================

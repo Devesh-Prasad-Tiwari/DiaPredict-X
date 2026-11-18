@@ -1,0 +1,40 @@
+================================================================================
+DIAPREDICT-X: CDC BRFSS 2015 DATA QUALITY AUDIT REPORT
+================================================================================
+
+1. MISSING & NULL VALUE AUDIT
+  - Total Missing Values: 0
+  - Total Infinite Values: 0
+  - Data Completeness: 100.0%
+  - Finding: The dataset is 100% complete with zero missing, null, or NaN entries.
+
+2. DUPLICATE ROW & FEATURE PROFILE INVESTIGATION
+  - Total Records: 253,680
+  - Exact Duplicate Rows (including target): 24,206 (9.54%)
+  - Distinct Unique Rows: 229,474
+  - Distinct Unique Feature Profiles (excluding target): 227,908
+  - Rows Sharing Feature Profiles: 38,000
+
+3. CONFLICTING FEATURE PROFILES AUDIT
+  - Feature profiles with conflicting target labels: 1,566
+  - Total rows involved in conflicting combinations: 5,218
+  - Epidemiological Context:
+    Because the BRFSS survey relies on discrete categorical and binned ordinal responses
+    (e.g., 13 age bins, 8 income brackets, and binary symptoms), multiple distinct survey respondents
+    exhibit identical feature profiles yet differ in clinical diagnosis. These conflicts reflect
+    inherent population survey granularity rather than data corruption.
+    DO NOT assume identical profiles represent the same person.
+    DO NOT delete duplicate profiles automatically.
+
+4. BOUNDARY & RANGE VALIDATION
+  - All features within official codebook bounds: True
+  - Constant Features Detected: None
+  - BMI Range Observed: [12.0, 98.0]
+  - Normal Weight Count: 68,953
+  - Overweight Count: 93,749
+  - Obese Count (BMI >= 30): 87,851
+  - Extreme Obesity (BMI > 70): 584
+
+5. ZERO-INFLATION IN HEALTH DAYS
+  - MentHlth 0 days: 175,680 (69.25%)
+  - PhysHlth 0 days: 160,052 (63.09%)

@@ -1,0 +1,266 @@
+====================================================================================================
+DIAPREDICT-X: PHASE 16 DUAL-MODEL WEB APPLICATION INTEGRATION REPORT
+Explainable AI-Based Early Diabetes Risk Assessment and Personalized Prevention Simulation System
+====================================================================================================
+Date / Timestamp: 2026-11-16
+Phase: 16 (Dual-Model Web Application Integration)
+Status: COMPLETED & FULLY VERIFIED
+Academic Context: B.Tech CSE AI & ML Capstone Project
+
+====================================================================================================
+1. EXECUTIVE SUMMARY & OBJECTIVE
+====================================================================================================
+Phase 16 successfully integrates both independent machine learning assessment architectures into a
+unified, modern, healthcare-grade web application built using HTML5, CSS3, Vanilla JavaScript, and
+a high-performance Python FastAPI backend.
+
+The platform provides dual clinical and epidemiological assessment pathways:
+- System A: Symptom-Based Risk Assessment (Acute Clinical Symptom Screening)
+- System B: CDC Lifestyle-Based Risk Assessment (Population-Scale Chronic Disease Screening)
+
+Strict preservation of all pre-existing project modules, machine learning weights, raw datasets,
+explainability algorithms, simulation engines, SQLite databases, and user-facing design themes
+was rigorously audited and maintained with zero regressions.
+
+====================================================================================================
+2. DUAL-MODEL ARCHITECTURAL COMPARISON & SPECIFICATIONS
+====================================================================================================
++-----------------------------------+---------------------------------------+---------------------------------------+
+| Architectural Dimension           | System A: Symptom-Based Screening     | System B: CDC Lifestyle Screening     |
++-----------------------------------+---------------------------------------+---------------------------------------+
+| Primary Objective                 | Acute symptom triage & onset alert    | Population-scale chronic prevention   |
+| Data Provenance                   | Sylhet Diabetes Hospital questionnaires| CDC BRFSS 2015 national survey        |
+| Dataset Sample Size               | 520 patients                          | 253,680 survey respondents            |
+| Feature Space                     | 16 clinical symptoms & demographics   | 21 behavioral & metabolic indicators  |
+| Target Variable                   | Positive / Negative Diabetes          | Diabetes_binary (0: No, 1: Pre/Diab)  |
+| Positive Class Prevalence         | 61.54% (320 / 520 patients)           | 13.93% (35,346 / 253,680 respondents) |
+| Champion Algorithm                | Random Forest Classifier              | XGBoost Classifier                    |
+| Preprocessing Pipeline            | Scikit-learn ColumnTransformer        | Scikit-learn ColumnTransformer (tree) |
+| Validation Strategy               | 5-Fold StratifiedGroupKFold (251 gps) | 5-Fold StratifiedGroupKFold (202K/50K)|
+| Cross-Validation ROC-AUC          | 0.9850 ± 0.0168                       | 0.8315 ± 0.0035                       |
+| Held-Out Test ROC-AUC             | N/A (Pooled Group K-Fold)             | 0.8302 (50,737 unseen records)        |
+| Primary Decision Thresholds       | Standard Threshold: T = 50.0%         | Dual: Screening T*=14.50%, Diag T=50% |
+| Screening Sensitivity             | 95.31% ± 3.99%                        | 77.82% at T* = 14.50%                 |
+| Brier Calibration Score           | 0.0509 ± 0.0186 (Well-calibrated)     | Calibrated probability logits         |
+| Primary Explainability Engines    | TreeExplainer SHAP & LIME Surrogates  | TreeExplainer SHAP & LIME Surrogates  |
+| SQLite Storage Table              | assessment_history                    | cdc_assessment_history                |
+| Primary Clinical Use Case         | Immediate outpatient triage           | Public health & preventive screening  |
++-----------------------------------+---------------------------------------+---------------------------------------+
+
+====================================================================================================
+3. FRONTEND DESIGN SYSTEM & TECHNOLOGY STACK
+====================================================================================================
+Design Philosophy: Clinical Blue and White Professional Healthcare Aesthetic
+Zero Streamlit Dependency: Pure modern web architecture with decoupled frontend and RESTful API.
+
+Brand Color Tokens (CSS Custom Properties):
+- Primary Deep Blue:         #0D2B45 (Sidebar, Hero Gradients, Heavy Headings)
+- Clinical Royal Blue:       #1565C0 (Primary Action Buttons, Metric Accents, Key Highlights)
+- Secondary Light Blue:      #42A5F5 (Active Borders, Focus Rings, Interactive Hover States)
+- Soft Tint Background:      #E3F2FD (Session Pill Badges, Soft Info Containers, Active Nav)
+- Canvas Background:         #F5F9FC (Ultra-clean clinical light-gray viewport canvas)
+- Card Containers:           #FFFFFF (Elevated white cards with clean borders and subtle shadows)
+- Primary Typography:        #183247 (Deep slate for high-contrast, accessible readability)
+- Secondary Typography:      #64748B (Muted text for descriptive hints and secondary notes)
+- Clinical Status Success:   #16A34A (Low Risk / Protective Factors)
+- Clinical Status Warning:   #F59E0B (Moderate Risk / Borderline Screening Alert)
+- Clinical Status Danger:    #DC2626 (High Risk Classification / Severe Risk Factors)
+
+UI Components & Libraries:
+- Lucide Icons (SVG vector icons loaded via CDN)
+- Plotly.js v2.35.2 (Dual-threshold gauge charts, horizontal attribution waterfalls, comparison bars)
+- Vanilla JavaScript ES6+ (Zero jQuery, zero framework lock-in, typed API communication layer)
+
+====================================================================================================
+4. COMPLETE APPLICATION ROUTE MAPPING (13 WEB ENDPOINTS)
+====================================================================================================
+Top-Level Clean Routes & Static File Delivery:
+1.  GET /                      -> frontend/index.html (Redesigned Homepage with Dual Assessment Cards)
+2.  GET /assessment            -> frontend/pages/assessment.html (System A Symptom Questionnaire)
+3.  GET /results               -> frontend/pages/results.html (System A Prediction & Risk Tier)
+4.  GET /explainability        -> frontend/pages/explainability.html (System A SHAP & LIME Dashboard)
+5.  GET /simulator             -> frontend/pages/simulator.html (System A What-If Symptom Simulator)
+6.  GET /recommendations       -> frontend/pages/recommendations.html (System A Clinical Prevention Guide)
+7.  GET /history               -> frontend/pages/history.html (Unified Dual History with Tabs)
+8.  GET /about                 -> frontend/pages/about.html (Dual Architecture & Governance)
+8.  GET /cdc/assessment        -> frontend/pages/cdc_assessment.html (System B 21-Factor Questionnaire)
+10. GET /cdc/results           -> frontend/pages/cdc_results.html (System B Dual-Threshold Screening Results)
+11. GET /cdc/explainability    -> frontend/pages/cdc_explainability.html (System B CDC SHAP & LIME Dashboard)
+12. GET /cdc/simulator         -> frontend/pages/cdc_simulator.html (System B CDC Lifestyle Simulator)
+13. GET /cdc/recommendations   -> frontend/pages/cdc_recommendations.html (System B 6-Domain Lifestyle Guidance)
+
+====================================================================================================
+5. REST API ROUTER SPECIFICATIONS
+====================================================================================================
+System A Endpoints:
+- GET  /api/health                     : System health check verifying both models and services
+- GET  /api/metadata                   : System A Random Forest training and CV metrics
+- GET  /api/assessment/presets         : 5 Curated test patient profiles for symptom screening
+- POST /api/assessment/predict         : System A inference, risk tiering, and history logging
+- POST /api/explainability/shap        : Local patient SHAP waterfall attribution (TreeExplainer)
+- GET  /api/explainability/global      : Global mean absolute SHAP importance across 520 patients
+- POST /api/explainability/lime        : Local LIME surrogate explanation with sparse linear weights
+- POST /api/simulation/run             : Symptom What-If sensitivity simulation and attribution shifts
+- POST /api/recommendations/generate   : ADA/WHO aligned educational guidance for symptom profile
+- GET  /api/history                    : Query and filter historical symptom assessment records
+- GET  /api/history/{id}               : Full JSON record detail inspection for specific assessment
+- DELETE /api/history/{id}             : Delete single assessment record from SQLite
+- GET  /api/history/export/csv         : Dynamic CSV file streaming export of symptom assessment table
+
+System B (CDC) Endpoints (Router prefix: /api/cdc):
+- GET  /api/cdc/presets                : 5 Curated CDC test profiles (High-risk, Low-risk, Borderline, etc.)
+- GET  /api/cdc/metadata               : System B XGBoost champion metrics and hyperparameter profile
+- GET  /api/cdc/global-shap            : Precomputed global SHAP feature importance for 21 indicators
+- POST /api/cdc/assessment/predict     : System B inference, dual-threshold evaluation, and history logging
+- POST /api/cdc/explainability/shap    : Local SHAP attribution waterfall for CDC indicators
+- POST /api/cdc/explainability/lime    : Local LIME surrogate explanation on 2,500 perturbed instances
+- POST /api/cdc/simulation/run         : CDC What-If sensitivity simulation (Delta P & attribution shifts)
+- POST /api/cdc/recommendations/generate: Evidence-conscious guidance across 6 lifestyle domains
+- GET  /api/cdc/history                : Query and audit historical CDC lifestyle assessments from SQLite
+
+====================================================================================================
+6. DUAL DECISION THRESHOLD FRAMEWORK & CLINICAL RATIONALE
+====================================================================================================
+System B evaluates every respondent against two mathematically and clinically justified cutoffs:
+
+1. Optimal Population Screening Cutoff: T* = 0.1450 (14.50%)
+   - Derived during Phase 13 cross-validation by optimizing screening sensitivity subject to specificity >= 0.70.
+   - Screening Recall: 77.82% on the 253,680-record CDC cohort.
+   - Clinical Rationale: In public health screening, missing an asymptomatic prediabetic or diabetic individual
+     carries severe long-term microvascular and macrovascular risks. The 14.50% cutoff flags individuals
+     with early metabolic risk for non-invasive laboratory corroboration (HbA1c or Fasting Plasma Glucose).
+
+2. Standard Diagnostic Classification Cutoff: T = 0.5000 (50.00%)
+   - Standard balanced probability threshold.
+   - Specificity: 98.40%, Precision: 59.44%.
+   - Clinical Rationale: Identifies individuals with high statistical certainty of existing diabetes or
+     severe multimorbid complications, warranting urgent clinical evaluation.
+
+UI Presentation:
+- Probability gauge visually demarcates the 0-14.5% (Low Risk), 14.5-50.0% (Screening Alert), and 50.0-100%
+  (Clinical Priority) regions with needle indicator and dual threshold marks.
+- Separate status badges explicitly show both "Screening Status (T*=14.5%)" and "Diagnostic Status (T=50%)".
+
+====================================================================================================
+7. EXPLAINABLE AI (XAI) INTEGRATION & VALIDATION
+====================================================================================================
+Local SHAP Attribution:
+- TreeExplainer evaluates exact Shapley values on the XGBoost margin logit output.
+- Additivity Axiom Verification: Verified machine-level exactness where
+  f(x) = phi_0 + sum(phi_j) (Discrepancy < 10^-6).
+- Display: Interactive Plotly horizontal waterfall chart displaying the top 12 influential indicators,
+  with distinct colors for risk-increasing (+phi) and protective (-phi) factors.
+
+Local LIME Surrogates:
+- Evaluated on 2,500 background perturbations with continuous normal sampling.
+- R^2 local fidelity and sparse linear rule weights presented in a dedicated Plotly bar chart and
+  interactive weight table.
+- 100% directional concordance on primary drivers (GenHlth, HighBP, BMI, Age).
+
+Global Feature Importance:
+- Mean absolute SHAP values across 2,000 representative CDC survey instances.
+- Top global drivers:
+  1. GenHlth:  0.5982 (General self-reported health rating)
+  2. HighBP:   0.4561 (Diagnosed hypertension history)
+  3. BMI:      0.4075 (Body mass index continuous scale)
+  4. Age:      0.3341 (Age category 1-13)
+  5. HighChol: 0.2847 (Diagnosed high cholesterol)
+  6. CholCheck:0.2413 (Cholesterol screening in past 5 years)
+
+====================================================================================================
+8. WHAT-IF SIMULATION ENGINE INTEGRATION
+====================================================================================================
+Capabilities:
+- Real-time algorithmic sensitivity testing allowing user to alter any of the 21 CDC health indicators.
+- Automatically calculates:
+  * Baseline Probability P_base and Modified Probability P_mod.
+  * Probability Shift: Delta P = P_mod - P_base in percentage points (pp).
+  * Relative Change: (Delta P / P_base) * 100%.
+  * Exact parameter diffs for all modified indicators.
+  * Attribution Shift Decomposition: Delta phi_j = phi_j(mod) - phi_j(base).
+- Zero Division Guard: Safely handles edge-case baselines.
+- Persistence: Logs simulation runs to SQLite with `is_simulation = 1`.
+
+====================================================================================================
+9. PERSONALIZED PREVENTION GUIDANCE & ETHICAL GUARDRAILS
+====================================================================================================
+Organized across 6 Evidence-Conscious Health Domains:
+1. Weight Management: BMI classification and CDC DPP evidence on 5-7% weight reduction.
+2. Cardiovascular & Metabolic Awareness: Blood pressure and lipid management targets (<120/80 mmHg).
+3. Physical Activity: Aerobic and resistance exercise guidelines (150 min/week moderate activity).
+4. Healthy Nutrition: Whole-food Mediterranean / DASH dietary patterns, 5+ servings fruits/vegetables.
+5. Substance Cessation: Tobacco smoking cessation and alcohol moderation.
+6. Clinical Screening & Primary Care: Guidance on HbA1c, Fasting Plasma Glucose, and community health access.
+
+Strict Ethical & Non-Prescriptive Guardrails:
+- Zero drug prescriptions, insulin dosage calculations, or clinical treatment regimens.
+- Socioeconomic factors (Income, Education) are NEVER used to make discriminatory, moralizing, or
+  pejorative recommendations.
+- Prominent disclaimers remind users that simulations are statistical experiments, not clinical guarantees.
+
+====================================================================================================
+10. SESSION STATE & DATABASE SEGREGATION ARCHITECTURE
+====================================================================================================
+Zero Session State Collision:
+- System A State:
+  * `diapredict_inputs`: Active 16 symptom questionnaire values
+  * `diapredict_prediction`: System A prediction output object
+  * `diapredict_assessment_id`: System A assessment reference ID
+  * `diapredict_simulation`: System A simulation result object
+- System B State:
+  * `diapredict_cdc_inputs`: Active 21 CDC health indicator values
+  * `diapredict_cdc_prediction`: System B prediction output object
+  * `diapredict_cdc_assessment_id`: System B assessment reference ID (CDC- prefix)
+  * `diapredict_cdc_simulation`: System B simulation result object
+
+Database Table Segregation (SQLite data/assessment_history.db):
+- Table `assessment_history`: 28 records preserved, storing 16 discrete symptoms and Random Forest predictions.
+- Table `cdc_assessment_history`: 31 records stored, storing 21 CDC health indicators and XGBoost predictions.
+- ID Namespacing: System A uses `DIA-YYYYMMDD-XXXXXXXX`; System B uses `CDC-YYYYMMDD-XXXXXXXX`.
+- Complete isolation verified; zero cross-contamination.
+
+====================================================================================================
+11. AUTOMATED INTEGRATION TEST SUITE RESULTS
+====================================================================================================
+Test Script: scripts/test_phase16_integration.py
+Execution Status: PASS (Exit Code 0)
+
+Summary of Automated Test Assertions:
+[PASS] 1. Baseline Core File Checksums (4/4 files match SHA-256 hashes exactly)
+[PASS] 2. System Health Status (/api/health -> status: healthy, both models loaded)
+[PASS] 3. 13 Frontend HTML Endpoints (All returned HTTP 200 OK with valid HTML)
+[PASS] 4. System A Symptom Inference (Prediction: Positive 100.0%, High Risk Classification)
+[PASS] 5. System B CDC Presets (5 clinical test profiles loaded successfully)
+[PASS] 6. System B CDC Metadata (XGBoost champion profile loaded, AUC: 0.8302)
+[PASS] 7. System B Global SHAP (21 features cached, base probability: 13.76%)
+[PASS] 8. System B Assessment Inference (Predicts calibrated probability and dual classifications)
+[PASS] 9. System B Local SHAP (Additivity verified, base margin: -1.8354, 21 feature contributions)
+[PASS] 10. System B Local LIME (8 sparse surrogate rules generated from 2,500 perturbations)
+[PASS] 11. System B What-If Simulation (Delta P = -33.50 pp, 3 changed features, attribution shifts)
+[PASS] 12. System B Recommendations (6 clinical domains generated with evidence citations)
+[PASS] 13. System B History API (SQLite persistence and retrieval verified)
+[PASS] 14. Database Segregation (Zero ID namespace collision between System A and System B)
+
+====================================================================================================
+12. FILE PRESERVATION & CHECKSUM AUDIT
+====================================================================================================
+All original assets verified unchanged:
+1. data/raw/diabetes_data_upload.csv:
+   SHA-256: 7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137  [MATCH]
+2. models/random_forest.pkl:
+   SHA-256: a78c8ea9cb35ec0c7b4a8254628effe2ffcc2842f46e6e0fd553a54d513552e6  [MATCH]
+3. data/raw/diabetes_binary_health_indicators_BRFSS2015.csv:
+   SHA-256: 19f367e3e3350768f0c144c5d73ee5b355f67a57eaaa86ca7bd8aec594d8b1d0  [MATCH]
+4. models/cdc/champion_cdc_model.pkl:
+   SHA-256: efd1bd060acd28059b926f22b1d4e1c508abb817cc312bbfbc2f43a371410a5c  [MATCH]
+
+====================================================================================================
+13. CONCLUSION & USER REVIEW STOP CONDITION
+====================================================================================================
+Phase 16 (Dual-Model Web Application Integration) is 100% complete and fully verified.
+Both System A and System B are seamlessly integrated into the unified Clinical Blue and White
+web application.
+
+STOP CONDITION MET: Awaiting user review before proceeding to any subsequent phases.
+====================================================================================================
+

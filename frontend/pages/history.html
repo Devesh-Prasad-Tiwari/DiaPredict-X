@@ -1,0 +1,252 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Assessment History | DiaPredict-X</title>
+  <link rel="stylesheet" href="/static/css/style.css">
+  <link rel="stylesheet" href="/static/css/dashboard.css">
+  <link rel="stylesheet" href="/static/css/responsive.css">
+  <script src="https://unpkg.com/lucide@latest"></script>
+</head>
+<body>
+  <div class="sidebar-overlay"></div>
+  <div class="app-layout">
+    <!-- Sidebar Navigation -->
+    <aside class="app-sidebar">
+      <div class="sidebar-header">
+        <div class="logo-badge">🩺</div>
+        <div class="brand-text">
+          <h2>DiaPredict-X</h2>
+          <p>Dual-Model XAI Platform</p>
+        </div>
+      </div>
+
+      <nav class="sidebar-nav">
+        <div class="nav-section-title">Core Navigation</div>
+        <a href="/" class="nav-item">
+          <i data-lucide="home"></i>
+          <span>Home Dashboard</span>
+        </a>
+
+        <div class="nav-section-title">System A: Symptom Screening</div>
+        <a href="/assessment" class="nav-item">
+          <i data-lucide="clipboard-check"></i>
+          <span>Symptom Questionnaire</span>
+        </a>
+        <a href="/results" class="nav-item">
+          <i data-lucide="bar-chart-2"></i>
+          <span>Symptom Results</span>
+        </a>
+        <a href="/explainability" class="nav-item">
+          <i data-lucide="activity"></i>
+          <span>Symptom XAI (SHAP/LIME)</span>
+        </a>
+        <a href="/simulator" class="nav-item">
+          <i data-lucide="sliders"></i>
+          <span>Symptom Simulator</span>
+        </a>
+        <a href="/recommendations" class="nav-item">
+          <i data-lucide="lightbulb"></i>
+          <span>Clinical Guidance</span>
+        </a>
+
+        <div class="nav-section-title">System B: CDC Lifestyle Screening</div>
+        <a href="/cdc/assessment" class="nav-item">
+          <i data-lucide="file-text"></i>
+          <span>CDC Questionnaire</span>
+        </a>
+        <a href="/cdc/results" class="nav-item">
+          <i data-lucide="pie-chart"></i>
+          <span>CDC Screening Results</span>
+        </a>
+        <a href="/cdc/explainability" class="nav-item">
+          <i data-lucide="sparkles"></i>
+          <span>CDC Explainability</span>
+        </a>
+        <a href="/cdc/simulator" class="nav-item">
+          <i data-lucide="sliders-horizontal"></i>
+          <span>CDC What-If Simulator</span>
+        </a>
+        <a href="/cdc/recommendations" class="nav-item">
+          <i data-lucide="heart-pulse"></i>
+          <span>Lifestyle Guidance</span>
+        </a>
+
+        <div class="nav-section-title">Audit & Governance</div>
+        <a href="/history" class="nav-item active">
+          <i data-lucide="database"></i>
+          <span>Assessment History</span>
+        </a>
+        <a href="/about" class="nav-item">
+          <i data-lucide="info"></i>
+          <span>About & Architecture</span>
+        </a>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="model-badge-mini" style="margin-bottom:6px;">
+          <div class="badge-title">System A: Random Forest</div>
+          <div>AUC: <strong>0.9850</strong> | Sens: <strong>95.3%</strong></div>
+        </div>
+        <div class="model-badge-mini">
+          <div class="badge-title">System B: CDC XGBoost</div>
+          <div>AUC: <strong>0.8315</strong> | Opt Cutoff: <strong>14.50%</strong></div>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="app-main">
+      <header class="app-topbar">
+        <div class="topbar-title">
+          <button class="menu-toggle" aria-label="Toggle navigation">
+            <i data-lucide="menu"></i>
+          </button>
+          <h2>Assessment History &amp; Dual Audit Records</h2>
+        </div>
+        <div class="topbar-actions">
+          <div class="session-indicator">
+            <span class="dot"></span>
+            <span>Active Session</span>
+          </div>
+        </div>
+      </header>
+
+      <div class="content-container">
+        <!-- Header Banner -->
+        <div class="header-banner">
+          <div>
+            <h1>📂 Dual-Model Assessment History &amp; Audit Logs</h1>
+            <p>Query, inspect, and export persistent records stored across both SQLite databases.</p>
+          </div>
+          <div class="clinical-badge">SQLite Persisted</div>
+        </div>
+
+        <!-- History System Tabs -->
+        <div style="display: flex; gap: 12px; margin-bottom: 20px;">
+          <button id="tabBtnSymptom" class="btn btn-primary" style="padding: 10px 20px; font-weight: 700;">
+            <i data-lucide="clipboard-check"></i> System A: Symptom Assessments
+          </button>
+          <button id="tabBtnCDC" class="btn btn-outline" style="padding: 10px 20px; font-weight: 700;">
+            <i data-lucide="file-text"></i> System B: CDC Lifestyle Assessments
+          </button>
+        </div>
+
+        <!-- System A View -->
+        <div id="viewSymptomHistory">
+          <!-- Controls Bar -->
+          <div class="card" style="margin-bottom: 24px; padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+              <div style="display: flex; align-items: center; gap: 12px; flex: 1; max-width: 480px;">
+                <input type="text" id="historySearchInput" class="form-input" placeholder="Search System A by ID, diagnosis, or notes...">
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                  Total: <strong id="historyTotalCount" style="color: var(--dark-blue);">--</strong>
+                </div>
+                <button id="btnExportCsv" class="btn btn-primary btn-sm">
+                  <i data-lucide="download"></i> Export Symptom CSV
+                </button>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Table -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+                <thead>
+                  <tr style="background:#F8FAFC; border-bottom:2px solid var(--border-color); text-align:left;">
+                    <th style="padding:10px 14px;">Assessment ID</th>
+                    <th style="padding:10px 14px;">Timestamp (UTC)</th>
+                    <th style="padding:10px 14px;">Baseline Risk</th>
+                    <th style="padding:10px 14px;">Diagnosis</th>
+                    <th style="padding:10px 14px;">Modified Risk</th>
+                    <th style="padding:10px 14px;">Shift</th>
+                    <th style="padding:10px 14px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="historyTableBody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                      Loading symptom assessment records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- System B View (CDC) -->
+        <div id="viewCDCHistory" style="display: none;">
+          <!-- Controls Bar -->
+          <div class="card" style="margin-bottom: 24px; padding: 16px 20px;">
+            <div style="display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 16px;">
+              <div style="display: flex; align-items: center; gap: 12px; flex: 1; max-width: 480px;">
+                <input type="text" id="cdcHistorySearchInput" class="form-input" placeholder="Search CDC records by ID, screening class, or notes...">
+              </div>
+
+              <div style="display: flex; align-items: center; gap: 14px;">
+                <div style="font-size: 0.9rem; color: var(--text-secondary);">
+                  Total: <strong id="cdcHistoryTotalCount" style="color: var(--dark-blue);">--</strong>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- History Table -->
+          <div class="card" style="margin-bottom: 24px;">
+            <div class="table-container" style="overflow-x: auto;">
+              <table class="data-table" style="width:100%; border-collapse:collapse; font-size:0.88rem;">
+                <thead>
+                  <tr style="background:#F8FAFC; border-bottom:2px solid var(--border-color); text-align:left;">
+                    <th style="padding:10px 14px;">Assessment ID</th>
+                    <th style="padding:10px 14px;">Timestamp</th>
+                    <th style="padding:10px 14px;">Type</th>
+                    <th style="padding:10px 14px;">Model Risk</th>
+                    <th style="padding:10px 14px;">Screening Status (T*=14.5%)</th>
+                    <th style="padding:10px 14px;">&Delta;P Shift</th>
+                    <th style="padding:10px 14px;">Actions</th>
+                  </tr>
+                </thead>
+                <tbody id="cdcHistoryTableBody">
+                  <tr>
+                    <td colspan="7" style="text-align: center; padding: 40px; color: var(--text-muted);">
+                      Loading CDC assessment records...
+                    </td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- Privacy Notice -->
+        <div class="disclaimer-warning">
+          <strong>Dual-Database Isolation &amp; Privacy Notice:</strong> Assessments for System A persist in <code>data/assessment_history.db</code> (`assessment_history`), while System B records persist in `cdc_assessment_history`. Neither database stores identifiable patient credentials (names, emails, IPs, or phone numbers).
+        </div>
+      </div>
+    </main>
+  </div>
+
+  <!-- Detail Inspection Modal -->
+  <div id="historyDetailModal" style="display:none; position:fixed; top:0; left:0; width:100vw; height:100vh; background:rgba(13,43,69,0.7); z-index:9999; align-items:center; justify-content:center; padding:20px;">
+    <div style="background:white; border-radius:var(--radius-lg); max-width:720px; width:100%; max-height:85vh; display:flex; flex-direction:column; overflow:hidden; box-shadow:var(--shadow-lg);">
+      <div style="padding:16px 24px; border-bottom:1px solid var(--border-color); display:flex; justify-content:space-between; align-items:center; background:#F8FAFC;">
+        <h3 id="historyModalTitle" style="color:var(--dark-blue); font-size:1.15rem;">Assessment Record Audit</h3>
+        <button id="btnCloseHistoryModal" style="background:none; border:none; font-size:1.5rem; cursor:pointer; color:var(--text-muted);">&times;</button>
+      </div>
+      <div id="historyModalBody" style="padding:24px; overflow-y:auto; flex:1; font-size:0.9rem; line-height:1.6;">
+        Loading details...
+      </div>
+    </div>
+  </div>
+
+  <script src="/static/js/api.js"></script>
+  <script src="/static/js/app.js"></script>
+  <script src="/static/js/history.js"></script>
+</body>
+</html>

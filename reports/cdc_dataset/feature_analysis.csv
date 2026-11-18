@@ -1,0 +1,23 @@
+Feature,Description,Type,Dtype,N_Unique,Min,Max,Mean,Median,Std,IQR,Source_Variable
+Diabetes_binary,"Diabetes status indicator (0 = No diabetes, 1 = Prediabetes or diabetes).",Binary Target,float64,2,0.0,1.0,0.1393,0.0,0.3463,0.0,_RFHYPE5 / DIABETE3 (Recoded)
+HighBP,High blood pressure diagnosis by healthcare professional.,Binary Feature,float64,2,0.0,1.0,0.429,0.0,0.4949,1.0,_RFHYPE5
+HighChol,High blood cholesterol diagnosis by healthcare professional.,Binary Feature,float64,2,0.0,1.0,0.4241,0.0,0.4942,1.0,TOLDHI2
+CholCheck,Cholesterol check performed within past five years.,Binary Feature,float64,2,0.0,1.0,0.9627,1.0,0.1896,0.0,_CHOLCHK
+BMI,Body Mass Index calculated as weight (kg) / [height (m)]^2.,Continuous / Integer,float64,84,12.0,98.0,28.3824,27.0,6.6087,7.0,_BMI5
+Smoker,Have you smoked at least 100 cigarettes in your entire life? (~5 packs).,Binary Feature,float64,2,0.0,1.0,0.4432,0.0,0.4968,1.0,SMOKE100
+Stroke,Ever told you had a stroke by a medical professional.,Binary Feature,float64,2,0.0,1.0,0.0406,0.0,0.1973,0.0,CVDSTRK3
+HeartDiseaseorAttack,Ever told you had coronary heart disease (CHD) or myocardial infarction (MI).,Binary Feature,float64,2,0.0,1.0,0.0942,0.0,0.2921,0.0,_MICHD
+PhysActivity,Physical activity or exercise during the past 30 days other than regular job.,Binary Feature,float64,2,0.0,1.0,0.7565,1.0,0.4292,0.0,_TOTINDA
+Fruits,Consume fruit 1 or more times per day.,Binary Feature,float64,2,0.0,1.0,0.6343,1.0,0.4816,1.0,_FRTLT1
+Veggies,Consume dark green or other vegetables 1 or more times per day.,Binary Feature,float64,2,0.0,1.0,0.8114,1.0,0.3912,0.0,_VEGLT1
+HvyAlcoholConsump,"Heavy alcohol consumption (Adult men >14 drinks/week, women >7 drinks/week).",Binary Feature,float64,2,0.0,1.0,0.0562,0.0,0.2303,0.0,_DRNKDY4
+AnyHealthcare,"Have any kind of healthcare coverage (health insurance, HMO, Medicare, etc.).",Binary Feature,float64,2,0.0,1.0,0.9511,1.0,0.2158,0.0,HLTHPLN1
+NoDocbcCost,Needed to see a doctor in past 12 months but could not because of cost.,Binary Feature,float64,2,0.0,1.0,0.0842,0.0,0.2777,0.0,MEDCOST
+GenHlth,Self-rated general health status on an ordinal 5-point Likert scale.,Ordinal Scale (1-5),float64,5,1.0,5.0,2.5114,2.0,1.0685,1.0,GENHLTH
+MentHlth,"Number of days in past 30 days mental health was not good (stress, depression).",Discrete Count (0-30),float64,31,0.0,30.0,3.1848,0.0,7.4128,2.0,MENTHLTH
+PhysHlth,Number of days in past 30 days physical illness or injury occurred.,Discrete Count (0-30),float64,31,0.0,30.0,4.2421,0.0,8.718,3.0,PHYSHLTH
+DiffWalk,Serious difficulty walking or climbing stairs.,Binary Feature,float64,2,0.0,1.0,0.1682,0.0,0.3741,0.0,DIFFWALK
+Sex,Biological sex of survey respondent.,Binary Feature,float64,2,0.0,1.0,0.4403,0.0,0.4964,1.0,SEX
+Age,13-level ordinal age category (binned in 5-year intervals).,Ordinal Category (1-13),float64,13,1.0,13.0,8.0321,8.0,3.0542,4.0,_AGEG5YR
+Education,Highest level of education completed on an ordinal 6-point scale.,Ordinal Category (1-6),float64,6,1.0,6.0,5.0504,5.0,0.9858,2.0,_EDUCAG
+Income,Annual household income from all sources on an 8-point ordinal scale.,Ordinal Category (1-8),float64,8,1.0,8.0,6.0539,7.0,2.0711,3.0,_INCOMG

@@ -1,0 +1,100 @@
+================================================================================
+DIAPREDICT-X: DETAILED DUPLICATE DATA INVESTIGATION REPORT
+================================================================================
+Dataset Path: C:\DiaPredict-X\data\raw\diabetes_data_upload.csv
+Total Rows:   520
+Total Columns:17 (16 Features + 1 Target)
+================================================================================
+
+1. EXACT DUPLICATE ROWS (INCLUDING TARGET COLUMN)
+------------------------------------------------------------
+Total Records:                 520
+Exact Duplicate Rows:          269 (51.73%)
+Unique Records:                251 (48.27%)
+All Rows in Duplicate Clusters:376 (72.31% of dataset belongs to a repeated profile)
+Singleton (Unique Once) Rows:  144 (27.69%)
+
+2. DUPLICATE FEATURE COMBINATIONS (EXCLUDING TARGET)
+------------------------------------------------------------
+Feature Profiles Evaluated:    16 input features (Age, Gender, Symptoms)
+Duplicate Feature Rows:        269
+Unique Feature Profiles:       251
+Number of Multi-Instance Groups:107 distinct symptom profiles repeat multiple times.
+
+3. LABEL CONFLICT CHECK (IDENTICAL FEATURES -> CONFLICTING LABELS)
+------------------------------------------------------------
+Number of Conflicting Feature Profiles: 0
+Finding: 100% LABEL CONSISTENCY. Every identical feature combination maps
+deterministically to the exact same target label ('Positive' or 'Negative').
+There are zero noisy, ambiguous, or contradicting labels in the dataset.
+
+4. NUMBER OF UNIQUE RECORDS
+------------------------------------------------------------
+Raw Dataset Count:             520
+Unique Records Count:          251
+Reduction Ratio:               269/520 (51.73% redundant entries)
+
+5 & 6. TARGET DISTRIBUTION COMPARISON (BEFORE vs AFTER DEDUPLICATION)
+------------------------------------------------------------
+          Count (Before)  Share Before (%)  Count (After)  Share After (%)  Duplicates Removed  Class Duplicate Rate (%)
+class                                                                                                                   
+Positive             320             61.54            173            68.92                 147                   45.9375
+Negative             200             38.46             78            31.08                 122                   61.0000
+
+Before Deduplication: Positive = 320 (61.54%), Negative = 200 (38.46%)
+After Deduplication:  Positive = 173 (68.92%), Negative = 78 (31.08%)
+
+7. CONCENTRATION OF DUPLICATES BY TARGET CLASS
+------------------------------------------------------------
+Total Duplicates Removed: 269
+  - Positive Class Duplicates: 147 (54.65% of all duplicates)
+  - Negative Class Duplicates: 122 (45.35% of all duplicates)
+
+Key Clinical & Data Observation:
+  * Negative class records have a 61.00% internal redundancy rate (122 duplicates out of 200 records).
+  * Positive class records have a 45.94% internal redundancy rate (147 duplicates out of 320 records).
+  * Reason: Asymptomatic healthy individuals commonly share an identical checklist
+    of 'No' responses for all screening questions (e.g. 30-year-old male with all 'No' appears 16 times).
+  * Result: Exact deduplication intensifies class imbalance, shifting Positive ratio from 61.54% up to 68.92%.
+
+8. POTENTIAL IMPACT OF DUPLICATES ON MODEL EVALUATION
+------------------------------------------------------------
+A. Data Leakage across Train/Test Splits:
+   - If standard random splitting (e.g., train_test_split, K-Fold CV) is applied to the raw data,
+     identical patient profiles will inevitably be distributed across both training and validation folds.
+   - The model can memorize training samples and predict identical test records with near-zero error.
+   - Result: Artificially inflated validation scores (95-100% accuracy) that fail to reflect real-world generalization.
+
+B. Model Bias Towards High-Frequency Profiles:
+   - Algorithms optimize loss over record frequency. A profile repeated 16 times carries 16x the loss weight
+     of a unique clinical edge case.
+   - The model will over-prioritize canonical symptom combinations while under-learning atypical presentations.
+
+C. Distortion in Explainable AI (XAI / SHAP / LIME):
+   - XAI tools calculate feature importance relative to the background reference distribution.
+   - Repeated identical profiles artificially skew the background expectation, distorting SHAP values and
+     leading clinicians to draw flawed conclusions about true clinical risk drivers.
+
+================================================================================
+RECOMMENDED STRATEGY FOR MODEL TRAINING AND EVALUATION
+================================================================================
+1. GROUP-AWARE CROSS-VALIDATION (ZERO DATA LEAKAGE):
+   - If retaining repeated records (treating them as distinct real-world patients):
+     Assign a unique 'profile_id' or hash to each identical 16-feature combination.
+     Use GroupShuffleSplit or GroupKFold grouped on 'profile_id'.
+     This strictly guarantees that all instances of an identical profile remain together
+     either entirely in the train set or entirely in the test set, preventing leakage.
+
+2. DEDUPLICATED GENERALIZATION BENCHMARK:
+   - Train and validate on the 251 unique profiles as a rigorous baseline.
+   - This tests how well the classifier generalizes to completely novel patient symptom sets.
+
+3. CLASS IMBALANCE MITIGATION:
+   - After deduplication, the dataset is 68.92% Positive vs 31.08% Negative (78 Negative samples).
+   - Mitigations: Use Stratified sampling, class weighting (class_weight='balanced'), and prioritize
+     PR-AUC, ROC-AUC, Sensitivity/Recall, and Balanced Accuracy over raw Accuracy.
+
+4. CLINICAL RE-WEIGHTING OPTION:
+   - Rather than keeping physical duplicate rows, represent each unique profile once and supply
+     sample_weight = frequency to the loss function, while evaluating test metrics strictly on unique profiles.
+================================================================================

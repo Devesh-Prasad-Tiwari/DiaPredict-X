@@ -69,6 +69,33 @@ app.add_middleware(
 )
 
 
+# ASGI Path Restoration Middleware for Vercel Serverless
+class VercelPathMiddleware:
+    """
+    On Vercel, rewrite rules route traffic to the serverless function (e.g. /api/index).
+    Vercel preserves the user's original URL path in the 'x-matched-path' header.
+    This ASGI middleware restores the original path in scope so FastAPI routes match seamlessly.
+    """
+    def __init__(self, app):
+        self.app = app
+
+    async def __call__(self, scope, receive, send):
+        if scope.get("type") == "http":
+            for name, value in scope.get("headers", []):
+                if name.lower() == b"x-matched-path":
+                    try:
+                        matched = value.decode("utf-8").split("?")[0]
+                        if matched:
+                            scope["path"] = matched
+                    except Exception:
+                        pass
+                    break
+        await self.app(scope, receive, send)
+
+
+app.add_middleware(VercelPathMiddleware)
+
+
 @app.middleware("http")
 async def enforce_cache_control_and_isolation(request: Request, call_next):
     """

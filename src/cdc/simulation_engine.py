@@ -42,7 +42,7 @@ from src.cdc.explainability import CDC_SHAPExplainer
 from src.cdc.recommendation_engine import generate_cdc_recommendations, CDC_RECOMMENDATION_DISCLAIMER
 
 DEFAULT_CDC_MODEL_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "models", "cdc", "champion_cdc_model.pkl"))
-DEFAULT_DB_PATH = os.path.abspath(os.path.join(os.path.dirname(__file__), "..", "..", "data", "assessment_history.db"))
+from src.assessment_history import DEFAULT_DB_PATH
 
 SIMULATION_DISCLAIMER = (
     "WHAT-IF SIMULATION SENSITIVITY NOTICE: The What-If simulator modifies selected input features "

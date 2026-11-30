@@ -1,0 +1,5 @@
+# DiaPredict-X: Development & Local Testing Dependencies
+-r requirements.txt
+pytest>=8.0.0
+selenium>=4.15.0
+plotly>=5.18.0

@@ -1,0 +1,37 @@
+# DiaPredict-X: Vercel Deployment Ignore Rules
+# Reduces serverless bundle size to ensure fast cold starts and adhere to the 250MB limit
+
+# Large offline benchmark models (not used by runtime)
+models/cdc/knn_cdc.pkl
+models/cdc/random_forest_cdc.pkl
+
+# Raw datasets & offline training artifacts
+data/raw/
+data/processed/cdc/cdc_encoded_dataset.csv
+data/processed/cdc/cdc_group_metadata.csv
+data/processed/cdc/cdc_cv_folds.npy
+
+# Local verification & automated testing suites
+tests/
+scripts/
+reports/final_screenshots/
+reports/gauge_screenshots/
+reports/gauge_test/
+reports/eda_visualizations/
+reports/*.png
+reports/*.txt
+
+# Environments & caches
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.coverage
+htmlcov/
+.git/
+.github/
+.vscode/
+.idea/
+.env
+.venv/
+venv/
+*.log

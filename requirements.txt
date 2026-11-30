@@ -1,4 +1,4 @@
-# DiaPredict-X: Dependencies & Environment Specifications
+# DiaPredict-X: Production Dependencies for Vercel Serverless & Production Deployment
 
 # Web Framework & ASGI Server
 fastapi>=0.110.0
@@ -19,12 +19,7 @@ joblib>=1.3.0
 shap>=0.44.0
 lime>=0.2.0
 
-# Visualization & Plotting
-plotly>=5.18.0
+# Visualization & Core Utilities
 matplotlib>=3.8.0
 seaborn>=0.13.0
-
-# Testing & Verification Framework
-pytest>=8.0.0
 requests>=2.31.0
-selenium>=4.15.0

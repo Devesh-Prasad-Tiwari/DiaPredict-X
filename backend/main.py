@@ -34,7 +34,7 @@ logging.basicConfig(
 )
 logger = logging.getLogger("diapredict.server")
 
-BASE_DIR = r"C:\DiaPredict-X"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 FRONTEND_DIR = os.path.join(BASE_DIR, "frontend")
 
 

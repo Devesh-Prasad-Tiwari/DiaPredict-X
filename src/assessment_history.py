@@ -18,7 +18,35 @@ from datetime import datetime, timezone
 from typing import Dict, List, Any, Optional
 import numpy as np
 
-DEFAULT_DB_PATH = r"C:\DiaPredict-X\data\assessment_history.db"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
+
+
+def _resolve_default_db_path() -> str:
+    """
+    Resolves the SQLite database path with full serverless filesystem resilience.
+    - Uses DIAPREDICT_DB_PATH environment variable if specified.
+    - Uses /tmp/assessment_history.db in serverless/read-only environments (Vercel, AWS Lambda),
+      copying existing seed data if available.
+    - Otherwise uses local data/assessment_history.db.
+    """
+    if os.environ.get("DIAPREDICT_DB_PATH"):
+        return os.environ["DIAPREDICT_DB_PATH"]
+
+    local_db = os.path.join(BASE_DIR, "data", "assessment_history.db")
+    if os.environ.get("VERCEL") or os.environ.get("AWS_LAMBDA_FUNCTION_NAME"):
+        tmp_db = os.path.join("/tmp", "assessment_history.db")
+        if not os.path.exists(tmp_db) and os.path.exists(local_db):
+            try:
+                import shutil
+                shutil.copyfile(local_db, tmp_db)
+            except Exception:
+                pass
+        return tmp_db
+
+    return local_db
+
+
+DEFAULT_DB_PATH = _resolve_default_db_path()
 
 
 def _json_serialize(obj: Any) -> str:

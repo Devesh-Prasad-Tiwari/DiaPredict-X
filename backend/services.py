@@ -43,7 +43,7 @@ from src.cdc.recommendation_engine import generate_cdc_recommendations
 
 logger = logging.getLogger("diapredict.services")
 
-BASE_DIR = r"C:\DiaPredict-X"
+BASE_DIR = os.path.abspath(os.path.join(os.path.dirname(__file__), ".."))
 MODEL_PATH = os.path.join(BASE_DIR, "models", "random_forest.pkl")
 META_PATH = os.path.join(BASE_DIR, "models", "model_metadata.json")
 DATA_PATH = os.path.join(BASE_DIR, "data", "processed", "original_dataset.csv")

@@ -26,9 +26,9 @@ import joblib
 
 from src.explainability import DiaPredictSHAPExplainer, FEATURE_COLUMNS
 from src.recommendation_engine import generate_educational_recommendations
-from src.assessment_history import save_assessment
+from src.assessment_history import save_assessment, BASE_DIR
 
-DEFAULT_MODEL_PATH = r"C:\DiaPredict-X\models\random_forest.pkl"
+DEFAULT_MODEL_PATH = os.path.join(BASE_DIR, "models", "random_forest.pkl")
 
 SIMULATION_DISCLAIMER = (
     "WHAT-IF SIMULATION SENSITIVITY NOTICE: The What-If simulator modifies selected input features "

@@ -17,7 +17,7 @@ Strict Regulatory & Ethical Guardrails:
   discriminatory or moralizing statements.
 """
 
-from typing import Dict, List, Any, Optional
+from typing import Dict, List, Any, Optional, Tuple
 
 CDC_RECOMMENDATION_DISCLAIMER = (
     "EDUCATIONAL DISCLAIMER: DiaPredict-X is an artificial intelligence screening support "

@@ -46,6 +46,9 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateBMIBadge();
   }
 
+  // Initialize Interactive BMI Calculator Modal
+  setupBMICalculatorModal(bmiInput);
+
   // Load Presets from API
   try {
     const presetsRes = await DiaPredictAPI.getCDCPresets();
@@ -251,6 +254,302 @@ document.addEventListener("DOMContentLoaded", async () => {
         }
       }
     });
+  }
+
+  // --- Interactive BMI Calculator Modal Controller ---
+  function setupBMICalculatorModal(targetBmiInput) {
+    if (!targetBmiInput) {
+      targetBmiInput = document.getElementById("input_BMI");
+    }
+
+    const modal = document.getElementById("bmiCalcModal");
+    const openBtn = document.getElementById("btnOpenBMICalc");
+    const closeBtn = document.getElementById("btnCloseBMICalc");
+    const cancelBtn = document.getElementById("btnCancelBMICalc");
+    const calcBtn = document.getElementById("btnCalculateBMI");
+    const applyBtn = document.getElementById("btnApplyBMI");
+
+    const unitToggle = document.getElementById("bmiUnitToggle");
+    const heightCmGroup = document.getElementById("bmiHeightCmGroup");
+    const heightFtGroup = document.getElementById("bmiHeightFtGroup");
+
+    const heightCmInput = document.getElementById("bmiHeightCm");
+    const heightFtInput = document.getElementById("bmiHeightFt");
+    const heightInInput = document.getElementById("bmiHeightIn");
+    const weightKgInput = document.getElementById("bmiWeightKg");
+
+    const errorBox = document.getElementById("bmiCalcError");
+    const resultBox = document.getElementById("bmiResultBox");
+    const valueDisplay = document.getElementById("bmiValueDisplay");
+    const categoryBadge = document.getElementById("bmiModalCategoryBadge");
+
+    if (!modal) return;
+
+    let currentUnit = "cm";
+    let latestCalculatedBMI = null;
+    let latestCategoryText = "";
+
+    function openModal() {
+      modal.style.setProperty("display", "flex", "important");
+      modal.classList.add("active");
+      if (errorBox) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      }
+      setTimeout(() => {
+        if (currentUnit === "cm" && heightCmInput) {
+          heightCmInput.focus();
+        } else if (heightFtInput) {
+          heightFtInput.focus();
+        }
+      }, 50);
+    }
+
+    function closeModal() {
+      modal.style.setProperty("display", "none", "important");
+      modal.classList.remove("active");
+      if (errorBox) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      }
+    }
+
+    // Expose globally for inline onclick handler fallback
+    window.openBMICalculator = openModal;
+    window.closeBMICalculator = closeModal;
+
+    // Direct click listener
+    if (openBtn) {
+      openBtn.addEventListener("click", (e) => {
+        e.preventDefault();
+        openModal();
+      });
+    }
+
+    // Delegated click listener on document for maximum resilience
+    document.addEventListener("click", (e) => {
+      const btn = e.target.closest && e.target.closest("#btnOpenBMICalc");
+      if (btn) {
+        e.preventDefault();
+        openModal();
+      }
+    });
+
+    if (closeBtn) closeBtn.addEventListener("click", closeModal);
+    if (cancelBtn) cancelBtn.addEventListener("click", closeModal);
+
+    // Backdrop click to close
+    modal.addEventListener("click", (e) => {
+      if (e.target === modal) {
+        closeModal();
+      }
+    });
+
+    // Escape key to close
+    document.addEventListener("keydown", (e) => {
+      if (e.key === "Escape" && modal.classList.contains("active")) {
+        closeModal();
+      }
+    });
+
+    // Unit toggle handler
+    if (unitToggle) {
+      const unitBtns = unitToggle.querySelectorAll(".segment-btn");
+      unitBtns.forEach(btn => {
+        btn.addEventListener("click", () => {
+          const unit = btn.getAttribute("data-unit");
+          if (unit === currentUnit) return;
+          currentUnit = unit;
+          unitBtns.forEach(b => b.classList.toggle("active", b === btn));
+
+          if (currentUnit === "cm") {
+            if (heightCmGroup) heightCmGroup.style.display = "block";
+            if (heightFtGroup) heightFtGroup.style.display = "none";
+            if (heightCmInput) heightCmInput.focus();
+          } else {
+            if (heightCmGroup) heightCmGroup.style.display = "none";
+            if (heightFtGroup) heightFtGroup.style.display = "block";
+            if (heightFtInput) heightFtInput.focus();
+          }
+
+          if (errorBox) errorBox.style.display = "none";
+          if (resultBox) resultBox.style.display = "none";
+          if (applyBtn) applyBtn.style.display = "none";
+          latestCalculatedBMI = null;
+        });
+      });
+    }
+
+    function performCalculation() {
+      if (errorBox) {
+        errorBox.style.display = "none";
+        errorBox.textContent = "";
+      }
+
+      let heightCm = 0;
+
+      if (currentUnit === "cm") {
+        const rawH = heightCmInput ? heightCmInput.value.trim() : "";
+        if (rawH === "") {
+          showError("Please enter your height in centimetres.");
+          if (heightCmInput) heightCmInput.focus();
+          return;
+        }
+        heightCm = parseFloat(rawH);
+        if (isNaN(heightCm) || heightCm <= 0) {
+          showError("Height must be a positive number greater than zero.");
+          if (heightCmInput) heightCmInput.focus();
+          return;
+        }
+        if (heightCm < 50 || heightCm > 260) {
+          showError("Please enter a realistic height between 50 cm and 260 cm.");
+          if (heightCmInput) heightCmInput.focus();
+          return;
+        }
+      } else {
+        const rawFt = heightFtInput ? heightFtInput.value.trim() : "";
+        const rawIn = heightInInput ? (heightInInput.value.trim() || "0") : "0";
+        if (rawFt === "") {
+          showError("Please enter height in feet.");
+          if (heightFtInput) heightFtInput.focus();
+          return;
+        }
+        const ft = parseFloat(rawFt);
+        const inch = parseFloat(rawIn);
+        if (isNaN(ft) || ft < 1 || ft > 8) {
+          showError("Please enter a realistic height between 1 ft and 8 ft.");
+          if (heightFtInput) heightFtInput.focus();
+          return;
+        }
+        if (isNaN(inch) || inch < 0 || inch >= 12) {
+          showError("Inches must be between 0 and 11.9.");
+          if (heightInInput) heightInInput.focus();
+          return;
+        }
+        const totalInches = ft * 12 + inch;
+        heightCm = totalInches * 2.54;
+      }
+
+      // Weight validation
+      const rawW = weightKgInput ? weightKgInput.value.trim() : "";
+      if (rawW === "") {
+        showError("Please enter your weight in kilograms.");
+        if (weightKgInput) weightKgInput.focus();
+        return;
+      }
+      const weightKg = parseFloat(rawW);
+      if (isNaN(weightKg) || weightKg <= 0) {
+        showError("Weight must be a positive number greater than zero.");
+        if (weightKgInput) weightKgInput.focus();
+        return;
+      }
+      if (weightKg < 20 || weightKg > 350) {
+        showError("Please enter a realistic weight between 20 kg and 350 kg.");
+        if (weightKgInput) weightKgInput.focus();
+        return;
+      }
+
+      // Standard BMI Formula: Weight (kg) / [Height (m)]^2
+      const heightM = heightCm / 100.0;
+      const bmi = weightKg / (heightM * heightM);
+
+      // Round to 2 decimal places per specification (e.g. 22.49, 25.35, 31.25, 21.60)
+      latestCalculatedBMI = parseFloat(bmi.toFixed(2));
+
+      // Category Determination
+      let catText = "";
+      let catClass = "";
+      let catBg = "";
+      let catColor = "";
+
+      if (latestCalculatedBMI < 18.5) {
+        catText = "Underweight";
+        catClass = "risk-badge risk-badge-low";
+        catBg = "#E0E7FF";
+        catColor = "#1D4ED8";
+      } else if (latestCalculatedBMI < 25.0) {
+        catText = "Normal weight";
+        catClass = "risk-badge risk-badge-low";
+        catBg = "#DCFCE7";
+        catColor = "#15803D";
+      } else if (latestCalculatedBMI < 30.0) {
+        catText = "Overweight";
+        catClass = "risk-badge risk-badge-mod";
+        catBg = "#FEF3C7";
+        catColor = "#B45309";
+      } else {
+        catText = "Obesity";
+        catClass = "risk-badge risk-badge-high";
+        catBg = "#FEE2E2";
+        catColor = "#B91C1C";
+      }
+
+      latestCategoryText = catText;
+
+      // Update Result UI
+      if (valueDisplay) valueDisplay.textContent = `${latestCalculatedBMI.toFixed(2)} kg/m²`;
+      if (categoryBadge) {
+        categoryBadge.textContent = catText;
+        categoryBadge.className = catClass;
+        categoryBadge.style.backgroundColor = catBg;
+        categoryBadge.style.color = catColor;
+      }
+
+      if (resultBox) resultBox.style.display = "block";
+      if (applyBtn) {
+        applyBtn.style.display = "inline-flex";
+        applyBtn.focus();
+      }
+    }
+
+    function showError(msg) {
+      if (errorBox) {
+        errorBox.textContent = msg;
+        errorBox.style.display = "block";
+      }
+      if (resultBox) resultBox.style.display = "none";
+      if (applyBtn) applyBtn.style.display = "none";
+      latestCalculatedBMI = null;
+    }
+
+    if (calcBtn) {
+      calcBtn.addEventListener("click", performCalculation);
+    }
+
+    // Support Enter key inside input fields
+    [heightCmInput, heightFtInput, heightInInput, weightKgInput].forEach(inp => {
+      if (inp) {
+        inp.addEventListener("keydown", (e) => {
+          if (e.key === "Enter") {
+            e.preventDefault();
+            performCalculation();
+          }
+        });
+      }
+    });
+
+    // "Done — Use This BMI" handler
+    if (applyBtn) {
+      applyBtn.addEventListener("click", () => {
+        if (latestCalculatedBMI === null || isNaN(latestCalculatedBMI)) {
+          showError("Please calculate your BMI first.");
+          return;
+        }
+
+        if (targetBmiInput) {
+          targetBmiInput.value = latestCalculatedBMI.toFixed(2);
+          targetBmiInput.dispatchEvent(new Event("input", { bubbles: true }));
+          targetBmiInput.dispatchEvent(new Event("change", { bubbles: true }));
+          targetBmiInput.focus();
+        }
+
+        closeModal();
+
+        if (window.DiaPredictApp && typeof window.DiaPredictApp.showToast === "function") {
+          window.DiaPredictApp.showToast(`BMI applied: ${latestCalculatedBMI.toFixed(2)} kg/m² (${latestCategoryText})`, "success");
+        }
+      });
+    }
   }
 
   function extractCDCFormData() {

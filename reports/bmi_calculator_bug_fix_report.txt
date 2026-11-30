@@ -1,0 +1,84 @@
+================================================================================
+DIAPREDICT-X: CDC LIFESTYLE ASSESSMENT BMI CALCULATOR BUG FIX REPORT (V2)
+================================================================================
+Date: 2026-11-24
+Status: RESOLVED & VERIFIED WITH ZERO-DEPENDENCY INLINE CONTROLLER
+Canonical Target URL: http://localhost:8000/cdc/assessment
+Component: System B (CDC BRFSS Lifestyle-Based Risk Assessment) -> Biometrics
+Trigger: "Calculate BMI" button alongside #input_BMI
+Screenshot Artifact: reports/final_screenshots/bmi_calculator_verified.png
+
+1. EXECUTIVE SUMMARY & PROGRESSION
+--------------------------------------------------------------------------------
+Initial observation:
+The "🧮 Calculate BMI" button was present in the DOM, but when clicked in the
+user's browser, the calculator modal did not appear.
+
+Initial fix:
+Relocated the modal outside the app layout, updated z-index in dashboard.css,
+and added anti-cache middleware for static assets.
+
+Follow-up diagnosis & permanent root cause resolution:
+External scripts and stylesheets can remain cached in user browsers (e.g., Chrome,
+Edge, Safari disk cache or memory cache) or can suffer execution timing discrepancies
+(e.g., if inline onclick checks `if(window.openBMICalculator)` before an external JS
+file finishes DOMContentLoaded or async tasks). Furthermore, if the modal's display
+relies solely on an external stylesheet class (.modal-backdrop.active), a cached
+stylesheet without the updated class rules will prevent the modal from rendering.
+
+Permanent Architectural Solution Implemented:
+1. Self-Contained Inline Controller:
+   Embedded the complete BMI calculator controller directly in frontend/pages/cdc_assessment.html
+   as an inline <script> block immediately under the modal markup.
+   - Zero external script dependencies.
+   - Zero asynchronous timing dependencies.
+   - window.openBMICalculator is registered synchronously at parse time.
+2. Unconditional Direct Trigger & Pointer Immunity:
+   - Updated button to onclick="openBMICalculator();" (no conditional guards).
+   - Added pointer-events: none; on inner <span> elements (🧮 icon and text)
+     so clicks anywhere inside the button target the button cleanly.
+3. Explicit Inline Visual Styling:
+   - Added inline position: fixed; top: 0; left: 0; width: 100vw; height: 100vh;
+     z-index: 99999; background: rgba(13, 43, 69, 0.7); backdrop-filter: blur(4px);
+     box-sizing: border-box; to #bmiCalcModal.
+   - In openBMICalculator(), sets modal.style.setProperty("display", "flex", "important")
+     directly via DOM API, guaranteeing 100% render visibility even if external CSS
+     is missing or cached.
+4. Comprehensive Modal Interactions:
+   - Metric (cm) vs Imperial (ft/in) unit toggle.
+   - Standard WHO/CDC BMI formula: Weight (kg) / [Height (m)]².
+   - Real-time classification: Underweight, Normal weight, Overweight, Obesity.
+   - Enter key support on all numeric inputs.
+   - Escape key and backdrop-click dismissal.
+   - "Done — Use This BMI" auto-populates #input_BMI, fires input & change events,
+     and updates the on-page #bmiCategoryBadge.
+
+2. VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+Automated browser test suite (scripts/test_bmi_calculator.py) executed in headless
+Edge against http://localhost:8000/cdc/assessment:
+- Test 1: Button detection -> PASS
+- Test 2: Modal opening with centered layout and backdrop -> PASS
+- Test 3: Four benchmark mathematical calculations:
+  * 170 cm, 65 kg -> 22.49 kg/m² (Normal weight) -> PASS
+  * 172 cm, 75 kg -> 25.35 kg/m² (Overweight) -> PASS
+  * 160 cm, 80 kg -> 31.25 kg/m² (Obesity) -> PASS
+  * 180 cm, 70 kg -> 21.60 kg/m² (Normal weight) -> PASS
+- Test 4: Imperial conversion (5 ft 8 in, 75 kg -> 25.14 kg/m²) -> PASS
+- Test 5: Validation errors (empty, negative, out of bounds) -> PASS
+- Test 6: Modal dismissal (X, Cancel, Escape, Backdrop) -> PASS
+- Test 7: "Done — Use This BMI" field auto-population & badge sync -> PASS
+- Test 8: Full CDC assessment submission -> /cdc/results -> PASS
+
+Backend Pytest Suite:
+- 76 / 76 PASSED (100%).
+
+3. USER VERIFICATION INSTRUCTIONS
+--------------------------------------------------------------------------------
+1. Navigate to: http://localhost:8000/cdc/assessment
+2. If the page is already open, please press Ctrl+F5 (or Shift+Reload) once to
+   ensure your browser requests the updated HTML.
+3. Under "2. Biometrics & General Health Status", click "🧮 Calculate BMI".
+4. The center-screen modal popup will immediately appear.
+5. Enter your height and weight, click "Calculate", then click "Done — Use This BMI".
+================================================================================

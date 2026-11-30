@@ -189,11 +189,24 @@ function renderCDCGaugeChart(probPct, thresholdPct) {
   const container = document.getElementById("cdcGaugeChartContainer");
   if (!container || !window.Plotly) return;
 
+  // Single canonical percentage in range [0, 100]
+  let normalizedPct = 0;
+  if (typeof probPct === "number" && !isNaN(probPct)) {
+    if (probPct > 0 && probPct <= 1.0) {
+      normalizedPct = probPct * 100.0;
+    } else {
+      normalizedPct = probPct;
+    }
+  }
+  normalizedPct = Math.max(0, Math.min(100, Math.round(normalizedPct * 100) / 100));
+
+  const safeThreshold = typeof thresholdPct === "number" && !isNaN(thresholdPct) ? thresholdPct : 14.50;
+
   const data = [
     {
       type: "indicator",
       mode: "gauge+number",
-      value: probPct,
+      value: normalizedPct,
       number: {
         suffix: "%",
         font: { size: 38, color: "#0D2B45", family: "inherit" }
@@ -209,14 +222,14 @@ function renderCDCGaugeChart(probPct, thresholdPct) {
         borderwidth: 1,
         bordercolor: "#DCE6EF",
         steps: [
-          { range: [0, thresholdPct], color: "#DCFCE7" },
-          { range: [thresholdPct, 50], color: "#FEF3C7" },
+          { range: [0, safeThreshold], color: "#DCFCE7" },
+          { range: [safeThreshold, 50], color: "#FEF3C7" },
           { range: [50, 100], color: "#FEE2E2" }
         ],
         threshold: {
           line: { color: "#1565C0", width: 4 },
           thickness: 0.85,
-          value: thresholdPct
+          value: safeThreshold
         }
       }
     }

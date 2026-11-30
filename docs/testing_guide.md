@@ -79,7 +79,7 @@ To regenerate all 10 high-resolution application screenshots in `reports/final_s
 
 1. Ensure the backend server is running:
    ```bash
-   uvicorn backend.main:app --host 127.0.0.1 --port 8000
+   python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
    ```
 2. Execute the headless screenshot capturer:
    ```bash
@@ -101,7 +101,7 @@ To regenerate all 10 high-resolution application screenshots in `reports/final_s
 
 ## 6. Manual Browser Verification Guide
 
-1. Open your web browser and navigate to `http://127.0.0.1:8000/`.
+1. Open your web browser and navigate to `http://localhost:8000/`.
 2. **Homepage:** Observe the Clinical Blue and White theme, dual model selection cards, and system statistics.
 3. **System A Workflow:**
    - Click **Launch Symptom Assessment** (`/assessment`).

@@ -10,8 +10,8 @@
 
 DiaPredict-X exposes a comprehensive, RESTful API built on **FastAPI**. All endpoints accept and return `application/json` payloads, with automated validation enforced via Pydantic schemas.
 
-- **Base URL:** `http://127.0.0.1:8000`
-- **Interactive Documentation:** Available at `http://127.0.0.1:8000/docs` (Swagger UI) and `http://127.0.0.1:8000/redoc`.
+- **Base URL:** `http://localhost:8000`
+- **Interactive Documentation:** Available at `http://localhost:8000/docs` (Swagger UI) and `http://localhost:8000/redoc`.
 - **CORS Support:** Permissive CORS enabled for cross-origin integration.
 
 ---

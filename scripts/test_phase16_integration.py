@@ -21,7 +21,7 @@ import json
 import hashlib
 import requests
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "http://localhost:8000"
 
 EXPECTED_CHECKSUMS = {
     "data/raw/diabetes_data_upload.csv": "7889d9d0beb7dd1ccc58da99f72763f16afb259b5dbbaa086f8195366ff66137",

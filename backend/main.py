@@ -68,6 +68,25 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
+
+@app.middleware("http")
+async def enforce_cache_control_and_isolation(request: Request, call_next):
+    """
+    Strict isolation middleware for DiaPredict-X.
+    Prevents browsers from caching HTML pages or serving stale/foreign content
+    from other applications running on localhost / 127.0.0.1.
+    """
+    response = await call_next(request)
+    content_type = response.headers.get("content-type", "")
+    # For HTML pages, API routes, and static assets, enforce strict no-cache headers and project identity
+    if "text/html" in content_type or request.url.path.startswith("/api") or request.url.path.startswith("/static"):
+        response.headers["Cache-Control"] = "no-cache, no-store, must-revalidate, max-age=0"
+        response.headers["Pragma"] = "no-cache"
+        response.headers["Expires"] = "0"
+        response.headers["X-Project"] = "DiaPredict-X"
+    return response
+
+
 # Register API Routers
 app.include_router(assessment_router.router)
 app.include_router(explainability_router.router)
@@ -121,6 +140,19 @@ async def get_model_metadata():
 # -----------------------------------------------------------------------------
 # Frontend Static Asset & Page Routes
 # -----------------------------------------------------------------------------
+HTML_NO_CACHE_HEADERS = {
+    "Cache-Control": "no-cache, no-store, must-revalidate, max-age=0",
+    "Pragma": "no-cache",
+    "Expires": "0",
+    "X-Project": "DiaPredict-X"
+}
+
+
+def serve_html(filepath: str) -> FileResponse:
+    """Helper to serve HTML pages with mandatory anti-caching & project isolation headers."""
+    return FileResponse(filepath, headers=HTML_NO_CACHE_HEADERS)
+
+
 if os.path.exists(FRONTEND_DIR):
     # Mount static assets (CSS, JS, images)
     app.mount("/static", StaticFiles(directory=FRONTEND_DIR), name="static")
@@ -130,58 +162,71 @@ if os.path.exists(FRONTEND_DIR):
     if os.path.exists(pages_dir):
         app.mount("/pages", StaticFiles(directory=pages_dir, html=True), name="pages")
 
-    # Clean Top-Level Page Routes
+    # Clean Top-Level Page Routes with Home Aliases
     @app.get("/")
+    @app.get("/home")
+    @app.get("/dashboard")
+    @app.get("/index")
+    @app.get("/index.html")
     async def serve_home():
-        index_file = os.path.join(FRONTEND_DIR, "index.html")
-        return FileResponse(index_file)
+        return serve_html(os.path.join(FRONTEND_DIR, "index.html"))
 
     @app.get("/assessment")
     async def serve_assessment():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "assessment.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "assessment.html"))
 
     @app.get("/results")
     async def serve_results():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "results.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "results.html"))
 
     @app.get("/explainability")
     async def serve_explainability():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "explainability.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "explainability.html"))
 
     @app.get("/simulator")
     async def serve_simulator():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "simulator.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "simulator.html"))
 
     @app.get("/recommendations")
     async def serve_recommendations():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "recommendations.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "recommendations.html"))
 
     @app.get("/history")
     async def serve_history():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "history.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "history.html"))
 
     @app.get("/about")
     async def serve_about():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "about.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "about.html"))
 
     # CDC Lifestyle Page Routes
     @app.get("/cdc/assessment")
     async def serve_cdc_assessment():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "cdc_assessment.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "cdc_assessment.html"))
 
     @app.get("/cdc/results")
     async def serve_cdc_results():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "cdc_results.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "cdc_results.html"))
 
     @app.get("/cdc/explainability")
     async def serve_cdc_explainability():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "cdc_explainability.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "cdc_explainability.html"))
 
     @app.get("/cdc/simulator")
     async def serve_cdc_simulator():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "cdc_simulator.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "cdc_simulator.html"))
 
     @app.get("/cdc/recommendations")
     async def serve_cdc_recommendations():
-        return FileResponse(os.path.join(FRONTEND_DIR, "pages", "cdc_recommendations.html"))
+        return serve_html(os.path.join(FRONTEND_DIR, "pages", "cdc_recommendations.html"))
+
+
+if __name__ == "__main__":
+    import uvicorn
+    print("\n" + "=" * 70)
+    print("DiaPredict-X Clinical AI Platform")
+    print("Serving on canonical URL: http://localhost:8000/")
+    print("=" * 70 + "\n")
+    uvicorn.run("backend.main:app", host="0.0.0.0", port=8000, reload=True)
+
 

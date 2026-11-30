@@ -209,15 +209,15 @@ pip install -r requirements.txt
 ### 2. Launch the Application Server
 Run the FastAPI application via Uvicorn:
 ```bash
-uvicorn backend.main:app --host 127.0.0.1 --port 8000
+python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload
 ```
 
 ### 3. Access the Web Application
-- **Portal Landing Page:** [http://127.0.0.1:8000/](http://127.0.0.1:8000/)
-- **System A (Symptom Assessment):** [http://127.0.0.1:8000/assessment](http://127.0.0.1:8000/assessment)
-- **System B (CDC Lifestyle Assessment):** [http://127.0.0.1:8000/cdc/assessment](http://127.0.0.1:8000/cdc/assessment)
-- **Tabbed Assessment History:** [http://127.0.0.1:8000/history](http://127.0.0.1:8000/history)
-- **Interactive REST API Documentation (Swagger):** [http://127.0.0.1:8000/docs](http://127.0.0.1:8000/docs)
+- **Portal Landing Page:** [http://localhost:8000/](http://localhost:8000/)
+- **System A (Symptom Assessment):** [http://localhost:8000/assessment](http://localhost:8000/assessment)
+- **System B (CDC Lifestyle Assessment):** [http://localhost:8000/cdc/assessment](http://localhost:8000/cdc/assessment)
+- **Tabbed Assessment History:** [http://localhost:8000/history](http://localhost:8000/history)
+- **Interactive REST API Documentation (Swagger):** [http://localhost:8000/docs](http://localhost:8000/docs)
 
 ### 4. Run the Master Automated Audit
 ```bash

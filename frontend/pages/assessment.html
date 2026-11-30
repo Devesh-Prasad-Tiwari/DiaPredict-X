@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>Risk Assessment | DiaPredict-X</title>
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="stylesheet" href="/static/css/dashboard.css">
@@ -105,12 +108,7 @@
           </button>
           <h2>Early Diabetes Risk Screening Assessment</h2>
         </div>
-        <div class="topbar-actions">
-          <div class="session-indicator">
-            <span class="dot"></span>
-            <span>Active Session</span>
-          </div>
-        </div>
+        <div class="topbar-actions"></div>
       </header>
 
       <div class="content-container">
@@ -159,13 +157,23 @@
 
               <div class="grid-2">
                 <div class="form-group">
-                  <label class="form-label" for="inputAge">Age (Years):</label>
+                  <label class="form-label" for="inputAge">
+                    Age (Years):
+                    <button type="button" class="info-btn" aria-label="Learn more about Age" data-tooltip="Your chronological age in years. Risk of metabolic imbalance and insulin resistance increases significantly above age 45.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="number" id="inputAge" class="form-control" min="1" max="120" value="45" required>
                   <div class="form-help">Valid physiological screening range: 1 to 120 years.</div>
                 </div>
 
                 <div class="form-group">
-                  <label class="form-label" for="inputGender">Biological Gender:</label>
+                  <label class="form-label" for="inputGender">
+                    Biological Gender:
+                    <button type="button" class="info-btn" aria-label="Learn more about Biological Gender" data-tooltip="Assigned biological sex at birth. Men and women carry different baseline endocrine and visceral fat distributions.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <select id="inputGender" class="form-control" required>
                     <option value="Male">Male</option>
                     <option value="Female">Female</option>
@@ -186,7 +194,12 @@
               <div class="grid-2">
                 <!-- Polyuria -->
                 <div class="form-group">
-                  <label class="form-label">Polyuria (Excessive / frequent urination):</label>
+                  <label class="form-label">
+                    Polyuria (Excessive / frequent urination):
+                    <button type="button" class="info-btn" aria-label="Learn more about Polyuria" data-tooltip="Excessive or frequent urination during the day and night. High blood sugar forces kidneys to expel excess glucose via urine.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Polyuria" value="No">
                   <div class="segmented-control" data-field="Polyuria">
                     <button type="button" class="segment-btn no active">No</button>
@@ -197,7 +210,12 @@
 
                 <!-- Polydipsia -->
                 <div class="form-group">
-                  <label class="form-label">Polydipsia (Excessive, unquenchable thirst):</label>
+                  <label class="form-label">
+                    Polydipsia (Excessive, unquenchable thirst):
+                    <button type="button" class="info-btn" aria-label="Learn more about Polydipsia" data-tooltip="Constant, unquenchable thirst and dry mouth caused by dehydration as your body expels fluids to flush out blood glucose.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Polydipsia" value="No">
                   <div class="segmented-control" data-field="Polydipsia">
                     <button type="button" class="segment-btn no active">No</button>
@@ -208,7 +226,12 @@
 
                 <!-- Sudden Weight Loss -->
                 <div class="form-group">
-                  <label class="form-label">Sudden Weight Loss (Involuntary drop):</label>
+                  <label class="form-label">
+                    Sudden Weight Loss (Involuntary drop):
+                    <button type="button" class="info-btn" aria-label="Learn more about Sudden Weight Loss" data-tooltip="Rapid unintentional weight loss occurring despite normal or increased eating, when muscle and fat are burned for fuel due to lack of insulin.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_sudden_weight_loss" value="No">
                   <div class="segmented-control" data-field="sudden weight loss">
                     <button type="button" class="segment-btn no active">No</button>
@@ -219,7 +242,12 @@
 
                 <!-- Polyphagia -->
                 <div class="form-group">
-                  <label class="form-label">Polyphagia (Excessive, ravenous appetite):</label>
+                  <label class="form-label">
+                    Polyphagia (Excessive, ravenous appetite):
+                    <button type="button" class="info-btn" aria-label="Learn more about Polyphagia" data-tooltip="Excessive, persistent hunger or craving for food, occurring because cells cannot absorb circulating sugar without sufficient insulin.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Polyphagia" value="No">
                   <div class="segmented-control" data-field="Polyphagia">
                     <button type="button" class="segment-btn no active">No</button>
@@ -241,7 +269,12 @@
               <div class="grid-3">
                 <!-- Weakness -->
                 <div class="form-group">
-                  <label class="form-label">Chronic Weakness / Fatigue:</label>
+                  <label class="form-label">
+                    Chronic Weakness / Fatigue:
+                    <button type="button" class="info-btn" aria-label="Learn more about Chronic Weakness" data-tooltip="Persistent exhaustion, lethargy, or low energy caused by body cells being deprived of glucose fuel.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_weakness" value="No">
                   <div class="segmented-control" data-field="weakness">
                     <button type="button" class="segment-btn no active">No</button>
@@ -251,7 +284,12 @@
 
                 <!-- Visual Blurring -->
                 <div class="form-group">
-                  <label class="form-label">Visual Blurring (Fuzzy vision):</label>
+                  <label class="form-label">
+                    Visual Blurring (Fuzzy vision):
+                    <button type="button" class="info-btn" aria-label="Learn more about Visual Blurring" data-tooltip="Fuzzy or fluctuating eyesight caused by fluid shifts swelling the lenses of the eyes due to elevated blood sugar.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_visual_blurring" value="No">
                   <div class="segmented-control" data-field="visual blurring">
                     <button type="button" class="segment-btn no active">No</button>
@@ -261,7 +299,12 @@
 
                 <!-- Partial Paresis -->
                 <div class="form-group">
-                  <label class="form-label">Partial Paresis (Muscle weakness):</label>
+                  <label class="form-label">
+                    Partial Paresis (Muscle weakness):
+                    <button type="button" class="info-btn" aria-label="Learn more about Partial Paresis" data-tooltip="Localized muscle weakness, numbness, or reduced motor strength, often indicating early peripheral diabetic neuropathy.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_partial_paresis" value="No">
                   <div class="segmented-control" data-field="partial paresis">
                     <button type="button" class="segment-btn no active">No</button>
@@ -271,7 +314,12 @@
 
                 <!-- Genital Thrush -->
                 <div class="form-group">
-                  <label class="form-label">Genital Thrush (Yeast infection):</label>
+                  <label class="form-label">
+                    Genital Thrush (Yeast infection):
+                    <button type="button" class="info-btn" aria-label="Learn more about Genital Thrush" data-tooltip="Frequent yeast infections, itching, or candidiasis promoted by high levels of glucose in sweat, urine, and mucus membranes.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Genital_thrush" value="No">
                   <div class="segmented-control" data-field="Genital thrush">
                     <button type="button" class="segment-btn no active">No</button>
@@ -281,7 +329,12 @@
 
                 <!-- Irritability -->
                 <div class="form-group">
-                  <label class="form-label">Irritability / Mood Swings:</label>
+                  <label class="form-label">
+                    Irritability / Mood Swings:
+                    <button type="button" class="info-btn" aria-label="Learn more about Irritability" data-tooltip="Unexplained irritability, mood swings, or sudden anxiety triggered by sharp blood glucose fluctuations.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Irritability" value="No">
                   <div class="segmented-control" data-field="Irritability">
                     <button type="button" class="segment-btn no active">No</button>
@@ -291,7 +344,12 @@
 
                 <!-- Muscle Stiffness -->
                 <div class="form-group">
-                  <label class="form-label">Muscle Stiffness / Inflexibility:</label>
+                  <label class="form-label">
+                    Muscle Stiffness / Inflexibility:
+                    <button type="button" class="info-btn" aria-label="Learn more about Muscle Stiffness" data-tooltip="Persistent joint and muscle stiffness or reduced flexibility resulting from tissue glycation and inflammation.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_muscle_stiffness" value="No">
                   <div class="segmented-control" data-field="muscle stiffness">
                     <button type="button" class="segment-btn no active">No</button>
@@ -301,7 +359,12 @@
 
                 <!-- Itching -->
                 <div class="form-group">
-                  <label class="form-label">Persistent Cutaneous Itching:</label>
+                  <label class="form-label">
+                    Persistent Cutaneous Itching:
+                    <button type="button" class="info-btn" aria-label="Learn more about Persistent Itching" data-tooltip="Chronic generalized itching or dry, irritated skin often linked to poor peripheral microcirculation or cutaneous fungal growth.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Itching" value="No">
                   <div class="segmented-control" data-field="Itching">
                     <button type="button" class="segment-btn no active">No</button>
@@ -311,7 +374,12 @@
 
                 <!-- Delayed Healing -->
                 <div class="form-group">
-                  <label class="form-label">Delayed Wound Healing:</label>
+                  <label class="form-label">
+                    Delayed Wound Healing:
+                    <button type="button" class="info-btn" aria-label="Learn more about Delayed Healing" data-tooltip="Cuts, scrapes, or sores that take unusually long to heal due to impaired white blood cell activity and vascular damage.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_delayed_healing" value="No">
                   <div class="segmented-control" data-field="delayed healing">
                     <button type="button" class="segment-btn no active">No</button>
@@ -321,7 +389,12 @@
 
                 <!-- Alopecia -->
                 <div class="form-group">
-                  <label class="form-label">Alopecia (Significant hair loss):</label>
+                  <label class="form-label">
+                    Alopecia (Significant hair loss):
+                    <button type="button" class="info-btn" aria-label="Learn more about Alopecia" data-tooltip="Noticeable thinning or sudden loss of hair, which can be triggered by endocrine stress or vascular insufficiency.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Alopecia" value="No">
                   <div class="segmented-control" data-field="Alopecia">
                     <button type="button" class="segment-btn no active">No</button>
@@ -331,7 +404,12 @@
 
                 <!-- Obesity -->
                 <div class="form-group">
-                  <label class="form-label">Obesity (BMI &ge; 30 kg/m&sup2;):</label>
+                  <label class="form-label">
+                    Obesity (BMI &ge; 30 kg/m&sup2;):
+                    <button type="button" class="info-btn" aria-label="Learn more about Obesity" data-tooltip="Having a Body Mass Index (BMI) of 30 or higher, which increases insulin resistance and strain on pancreatic beta cells.">
+                      <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                    </button>
+                  </label>
                   <input type="hidden" id="input_Obesity" value="No">
                   <div class="segmented-control" data-field="Obesity">
                     <button type="button" class="segment-btn no active">No</button>
@@ -364,7 +442,7 @@
   </div>
 
   <script src="/static/js/api.js"></script>
-  <script src="/static/js/app.js"></script>
+  <script src="/static/js/app.js?v=2.4"></script>
   <script src="/static/js/assessment.js"></script>
 </body>
 </html>

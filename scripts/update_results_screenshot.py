@@ -10,7 +10,7 @@ options.add_argument('--disable-gpu')
 options.add_argument('--window-size=1440,1100')
 driver = webdriver.Edge(options=options)
 try:
-    driver.get('http://127.0.0.1:8000/assessment')
+    driver.get('http://localhost:8000/assessment')
     time.sleep(2)
     driver.execute_script("""
         document.querySelectorAll('.segment-btn.yes').forEach(b => b.click());

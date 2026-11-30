@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>CDC Lifestyle Assessment | DiaPredict-X</title>
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="stylesheet" href="/static/css/dashboard.css">
@@ -102,12 +105,7 @@
           </button>
           <h2>CDC Lifestyle Assessment Questionnaire</h2>
         </div>
-        <div class="topbar-actions">
-          <div class="session-indicator">
-            <span class="dot"></span>
-            <span>Active Session</span>
-          </div>
-        </div>
+        <div class="topbar-actions"></div>
       </header>
 
       <div class="content-container">
@@ -152,6 +150,9 @@
               <div class="form-group">
                 <label class="form-label">
                   High Blood Pressure (Hypertension)
+                  <button type="button" class="info-btn" aria-label="Learn more about High Blood Pressure" data-tooltip="Ever diagnosed by a health professional with hypertension. High blood pressure damages vascular walls and accelerates metabolic disease.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Ever told by a doctor that you have high blood pressure?</span>
                 </label>
                 <div class="segmented-control" data-field="HighBP">
@@ -165,6 +166,9 @@
               <div class="form-group">
                 <label class="form-label">
                   High Blood Cholesterol
+                  <button type="button" class="info-btn" aria-label="Learn more about High Blood Cholesterol" data-tooltip="Ever diagnosed with high blood cholesterol levels. Excess LDL lipid levels contribute to arterial plaque and metabolic syndrome.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Ever told by a doctor or nurse that your blood cholesterol is high?</span>
                 </label>
                 <div class="segmented-control" data-field="HighChol">
@@ -178,6 +182,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Cholesterol Check within Past 5 Years
+                  <button type="button" class="info-btn" aria-label="Learn more about Cholesterol Check" data-tooltip="Whether your cholesterol has been screened by a doctor or blood test in the past 5 years, indicating preventive health monitoring.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Have you had your blood cholesterol checked in the last 5 years?</span>
                 </label>
                 <div class="segmented-control" data-field="CholCheck">
@@ -191,6 +198,9 @@
               <div class="form-group">
                 <label class="form-label">
                   History of Stroke
+                  <button type="button" class="info-btn" aria-label="Learn more about History of Stroke" data-tooltip="Whether you have ever suffered a cerebrovascular stroke, which shares common vascular and microcirculatory risk factors with diabetes.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Ever diagnosed with or experienced a cerebrovascular stroke?</span>
                 </label>
                 <div class="segmented-control" data-field="Stroke">
@@ -204,6 +214,9 @@
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">
                   Coronary Heart Disease (CHD) or Myocardial Infarction (MI)
+                  <button type="button" class="info-btn" aria-label="Learn more about Heart Disease" data-tooltip="History of myocardial infarction (heart attack) or coronary heart disease (angina), which are closely linked to insulin resistance.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Ever had angina, coronary artery disease, or a heart attack?</span>
                 </label>
                 <div class="segmented-control" data-field="HeartDiseaseorAttack">
@@ -226,11 +239,18 @@
               <div class="form-group">
                 <label class="form-label" for="input_BMI">
                   Body Mass Index (BMI) [kg/m²]
+                  <button type="button" class="info-btn" aria-label="Learn more about Body Mass Index" data-tooltip="Body Mass Index calculated as weight in kg divided by height squared in meters. Values of 30 or higher indicate obesity, a major driver of Type 2 diabetes.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Normal: 18.5–24.9 | Overweight: 25.0–29.9 | Obese: &ge;30.0</span>
                 </label>
-                <div style="display: flex; gap: 10px; align-items: center;">
-                  <input type="number" id="input_BMI" class="form-input" min="12.0" max="98.0" step="0.1" value="28.0" required style="font-size: 1.1rem; font-weight: 700; color: var(--primary-blue); max-width: 140px;">
+                <div style="display: flex; gap: 10px; align-items: center; flex-wrap: wrap;">
+                  <input type="number" id="input_BMI" class="form-input" min="12.0" max="98.0" step="any" value="28.0" required style="font-size: 1.1rem; font-weight: 700; color: var(--primary-blue); max-width: 130px;">
                   <span id="bmiCategoryBadge" class="risk-badge risk-badge-mod" style="font-size: 0.8rem;">Overweight</span>
+                  <button type="button" id="btnOpenBMICalc" class="btn btn-outline" onclick="openBMICalculator();" style="padding: 6px 12px; font-size: 0.82rem; border-radius: var(--radius-sm); display: inline-flex; align-items: center; gap: 6px; cursor: pointer; white-space: nowrap; height: 38px; border-color: var(--primary-blue); color: var(--primary-blue);" title="Calculate BMI from height and weight">
+                    <span style="pointer-events: none;">🧮</span>
+                    <span style="font-weight: 600; pointer-events: none;">Calculate BMI</span>
+                  </button>
                 </div>
               </div>
 
@@ -238,6 +258,9 @@
               <div class="form-group">
                 <label class="form-label" for="input_GenHlth">
                   General Health Self-Assessment
+                  <button type="button" class="info-btn" aria-label="Learn more about General Health" data-tooltip="Self-rated overall physical and mental health status on a 1 to 5 scale (1: Excellent, 2: Very Good, 3: Good, 4: Fair, 5: Poor).">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">In general, would you say that your health is:</span>
                 </label>
                 <select id="input_GenHlth" class="form-select">
@@ -253,6 +276,9 @@
               <div class="form-group">
                 <label class="form-label" for="input_PhysHlth">
                   Physical Illness or Injury Days (Past 30 Days)
+                  <button type="button" class="info-btn" aria-label="Learn more about Physical Illness Days" data-tooltip="Number of days during the past 30 days where physical illness or injury hindered your usual activities (scale: 0 to 30 days).">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Number of days physical health was not good (0–30):</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -266,6 +292,9 @@
               <div class="form-group">
                 <label class="form-label" for="input_MentHlth">
                   Mental Stress or Depression Days (Past 30 Days)
+                  <button type="button" class="info-btn" aria-label="Learn more about Mental Stress Days" data-tooltip="Number of days in the past 30 days where stress, depression, or emotional issues negatively impacted well-being (scale: 0 to 30 days).">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Number of days mental health was not good (0–30):</span>
                 </label>
                 <div style="display: flex; align-items: center; gap: 12px;">
@@ -279,6 +308,9 @@
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">
                   Difficulty Walking or Climbing Stairs
+                  <button type="button" class="info-btn" aria-label="Learn more about Difficulty Walking" data-tooltip="Serious difficulty walking or climbing stairs due to mobility limitations, neuropathy, or vascular issues.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Do you have serious difficulty walking or climbing stairs?</span>
                 </label>
                 <div class="segmented-control" data-field="DiffWalk">
@@ -301,6 +333,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Tobacco Smoking History
+                  <button type="button" class="info-btn" aria-label="Learn more about Smoking History" data-tooltip="History of smoking at least 100 cigarettes (5 packs) in your lifetime. Nicotine impairs insulin sensitivity and vascular health.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Have you smoked at least 100 cigarettes (5 packs) in your entire life?</span>
                 </label>
                 <div class="segmented-control" data-field="Smoker">
@@ -314,6 +349,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Physical Exercise (Past 30 Days)
+                  <button type="button" class="info-btn" aria-label="Learn more about Physical Exercise" data-tooltip="Intentional leisure-time exercise or physical activity (walking, cycling, sports) in past 30 days outside regular work.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Any intentional exercise or leisure activity (walking, running, sports)?</span>
                 </label>
                 <div class="segmented-control" data-field="PhysActivity">
@@ -327,6 +365,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Fruit Consumption
+                  <button type="button" class="info-btn" aria-label="Learn more about Fruit Consumption" data-tooltip="Consuming whole fruit or fresh fruit slices at least once per day, providing essential dietary fiber and antioxidants.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Do you consume fruit 1 or more times per day?</span>
                 </label>
                 <div class="segmented-control" data-field="Fruits">
@@ -340,6 +381,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Vegetable Consumption
+                  <button type="button" class="info-btn" aria-label="Learn more about Vegetable Consumption" data-tooltip="Consuming vegetables, dark green salads, or cooked greens at least once per day, providing micronutrients and soluble fiber.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Do you consume vegetables, green salad, or cooked greens 1+ times/day?</span>
                 </label>
                 <div class="segmented-control" data-field="Veggies">
@@ -353,6 +397,9 @@
               <div class="form-group" style="grid-column: 1 / -1;">
                 <label class="form-label">
                   Heavy Alcohol Consumption
+                  <button type="button" class="info-btn" aria-label="Learn more about Alcohol Consumption" data-tooltip="Consuming more than 14 drinks/week for men or more than 7 drinks/week for women, which stresses liver metabolism and raises glucose.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Men: >14 drinks/week | Women: >7 drinks/week</span>
                 </label>
                 <div class="segmented-control" data-field="HvyAlcoholConsump">
@@ -375,6 +422,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Biological Sex
+                  <button type="button" class="info-btn" aria-label="Learn more about Biological Sex" data-tooltip="Survey-recorded biological sex (Female or Male). Sex hormones and body fat distribution influence metabolic disease risk.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Survey respondent recorded sex:</span>
                 </label>
                 <div class="segmented-control" data-field="Sex">
@@ -388,6 +438,9 @@
               <div class="form-group">
                 <label class="form-label" for="input_Age">
                   Age Category (CDC 13-Level Bracket)
+                  <button type="button" class="info-btn" aria-label="Learn more about Age Category" data-tooltip="Categorized into 13 CDC BRFSS age brackets (1: 18–24, 7: 50–54, up to 13: 80+). Type 2 diabetes risk rises markedly with age.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Select your age group:</span>
                 </label>
                 <select id="input_Age" class="form-select">
@@ -411,6 +464,9 @@
               <div class="form-group">
                 <label class="form-label" for="input_Education">
                   Highest Education Completed
+                  <button type="button" class="info-btn" aria-label="Learn more about Highest Education" data-tooltip="Highest level of formal education completed (1: None/Kindergarten to 6: 4+ years of College/Graduate Degree).">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Formal educational attainment:</span>
                 </label>
                 <select id="input_Education" class="form-select">
@@ -427,6 +483,9 @@
               <div class="form-group">
                 <label class="form-label" for="input_Income">
                   Annual Household Income Bracket
+                  <button type="button" class="info-btn" aria-label="Learn more about Household Income" data-tooltip="Annual household pre-tax income bracket (1: <$10k to 8: $75k+), reflecting socioeconomic determinants of health.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Total annual pre-tax household income:</span>
                 </label>
                 <select id="input_Income" class="form-select">
@@ -445,6 +504,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Health Care Insurance Coverage
+                  <button type="button" class="info-btn" aria-label="Learn more about Health Insurance Coverage" data-tooltip="Access to health insurance, private HMO, Medicare, Medicaid, or employer health plan coverage.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Covered by any health plan, HMO, Medicare, Medicaid?</span>
                 </label>
                 <div class="segmented-control" data-field="AnyHealthcare">
@@ -458,6 +520,9 @@
               <div class="form-group">
                 <label class="form-label">
                   Could Not Afford Doctor in Past 12 Months
+                  <button type="button" class="info-btn" aria-label="Learn more about Medical Cost Barrier" data-tooltip="Having needed to see a doctor in the past 12 months but being unable to do so due to medical or consultation costs.">
+                    <svg width="17" height="17" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"></circle><line x1="12" y1="16" x2="12" y2="12"></line><line x1="12" y1="8" x2="12.01" y2="8"></line></svg>
+                  </button>
                   <span class="form-hint">Needed to see a doctor but could not due to cost?</span>
                 </label>
                 <div class="segmented-control" data-field="NoDocbcCost">
@@ -498,12 +563,313 @@
     </main>
   </div>
 
+  <!-- Interactive BMI Calculator Modal (Direct child of body, inline styles for 100% render reliability) -->
+  <div id="bmiCalcModal" class="modal-backdrop" role="dialog" aria-modal="true" aria-labelledby="bmiModalTitle" style="display: none; position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; background: rgba(13, 43, 69, 0.7); backdrop-filter: blur(4px); z-index: 99999; align-items: center; justify-content: center; padding: 20px; box-sizing: border-box;">
+    <div class="modal-content" style="max-width: 480px; width: 100%; background: #ffffff; border-radius: 12px; box-shadow: 0 20px 40px rgba(0,0,0,0.25); overflow: hidden; animation: modalEnter 0.2s ease-out;">
+      <div class="modal-header" style="padding: 18px 24px; border-bottom: 1px solid var(--border-color); display: flex; align-items: center; justify-content: space-between;">
+        <div>
+          <h3 id="bmiModalTitle" style="font-size: 1.2rem; color: var(--dark-blue); margin-bottom: 2px; display: flex; align-items: center; gap: 8px;">
+            <span>🧮</span> BMI Calculator
+          </h3>
+          <p style="font-size: 0.84rem; color: var(--text-secondary); margin: 0;">
+            Enter your height and weight to calculate your Body Mass Index.
+          </p>
+        </div>
+        <button type="button" id="btnCloseBMICalc" onclick="closeBMICalculator();" class="btn btn-ghost" style="padding: 4px 8px; font-size: 1.4rem; line-height: 1; border: none; background: transparent; cursor: pointer; color: var(--text-muted);" aria-label="Close modal">&times;</button>
+      </div>
+
+      <div class="modal-body" style="padding: 20px 24px;">
+        <!-- Height Unit Toggle -->
+        <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 14px;">
+          <label style="font-weight: 600; font-size: 0.88rem; color: var(--dark-blue); margin: 0;">Height Unit:</label>
+          <div class="segmented-control" id="bmiUnitToggle" style="margin: 0; display: inline-flex; border: 1px solid var(--border-color); border-radius: var(--radius-sm); overflow: hidden;">
+            <button type="button" class="segment-btn active" data-unit="cm" style="padding: 6px 14px; font-size: 0.82rem; cursor: pointer;">Metric (cm)</button>
+            <button type="button" class="segment-btn" data-unit="ft" style="padding: 6px 14px; font-size: 0.82rem; cursor: pointer;">Imperial (ft/in)</button>
+          </div>
+        </div>
+
+        <!-- Height Input: Metric (cm) -->
+        <div id="bmiHeightCmGroup" class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="bmiHeightCm" style="font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px;">Height (cm)</label>
+          <input type="number" id="bmiHeightCm" class="form-input" min="50" max="260" step="any" placeholder="e.g. 172" style="font-size: 1rem; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+        </div>
+
+        <!-- Height Input: Imperial (ft/in) -->
+        <div id="bmiHeightFtGroup" class="form-group" style="display: none; margin-bottom: 16px;">
+          <label class="form-label" style="font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px;">Height (Feet &amp; Inches)</label>
+          <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input type="number" id="bmiHeightFt" class="form-input" min="1" max="8" step="1" placeholder="Feet (e.g. 5)" style="font-size: 1rem; width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+              <span style="font-size: 0.82rem; color: var(--text-muted);">ft</span>
+            </div>
+            <div style="display: flex; align-items: center; gap: 6px;">
+              <input type="number" id="bmiHeightIn" class="form-input" min="0" max="11.9" step="any" placeholder="Inches (e.g. 8)" style="font-size: 1rem; width: 100%; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+              <span style="font-size: 0.82rem; color: var(--text-muted);">in</span>
+            </div>
+          </div>
+        </div>
+
+        <!-- Weight Input (kg) -->
+        <div class="form-group" style="margin-bottom: 16px;">
+          <label class="form-label" for="bmiWeightKg" style="font-size: 0.88rem; font-weight: 600; display: block; margin-bottom: 6px;">Weight (kg)</label>
+          <input type="number" id="bmiWeightKg" class="form-input" min="20" max="350" step="any" placeholder="e.g. 75" style="font-size: 1rem; width: 100%; box-sizing: border-box; padding: 10px 12px; border: 1px solid var(--border-color); border-radius: var(--radius-sm);">
+        </div>
+
+        <!-- Error Message Container -->
+        <div id="bmiCalcError" style="display: none; padding: 10px 14px; background: #FEE2E2; border: 1px solid #FCA5A5; color: #991B1B; border-radius: var(--radius-sm); font-size: 0.84rem; margin-bottom: 14px;"></div>
+
+        <!-- Calculated Result Display Card -->
+        <div id="bmiResultBox" style="display: none; background: #F8FAFC; border: 1px solid var(--border-color); border-radius: var(--radius-md); padding: 14px 16px; margin-bottom: 4px;">
+          <div style="display: flex; justify-content: space-between; align-items: center; margin-bottom: 6px;">
+            <div>
+              <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700;">Calculated BMI</div>
+              <div id="bmiValueDisplay" style="font-size: 1.6rem; font-weight: 800; color: var(--primary-blue); line-height: 1.2;">--</div>
+            </div>
+            <div style="text-align: right;">
+              <div style="font-size: 0.72rem; text-transform: uppercase; letter-spacing: 0.05em; color: var(--text-muted); font-weight: 700; margin-bottom: 4px;">Classification</div>
+              <span id="bmiModalCategoryBadge" class="risk-badge" style="font-size: 0.82rem; padding: 4px 10px; display: inline-block;">--</span>
+            </div>
+          </div>
+          <p style="font-size: 0.75rem; color: var(--text-secondary); margin: 0; line-height: 1.4;">
+            Formula: BMI = Weight (kg) / [Height (m)]&sup2;. General adult indicator (WHO/CDC guidelines), not a medical diagnosis.
+          </p>
+        </div>
+      </div>
+
+      <div class="modal-footer" style="padding: 14px 24px; background: #FAFBFD; border-top: 1px solid var(--border-color); display: flex; justify-content: space-between; align-items: center;">
+        <button type="button" id="btnCancelBMICalc" onclick="closeBMICalculator();" class="btn btn-outline" style="font-size: 0.88rem; padding: 8px 16px;">Cancel</button>
+        <div style="display: flex; gap: 8px;">
+          <button type="button" id="btnCalculateBMI" onclick="performBMICalculation();" class="btn btn-secondary" style="font-size: 0.88rem; padding: 8px 16px; background: var(--primary-blue); color: white; border: none; border-radius: var(--radius-sm); cursor: pointer;">
+            <span>Calculate</span>
+          </button>
+          <button type="button" id="btnApplyBMI" onclick="applyCalculatedBMI();" class="btn btn-primary" style="font-size: 0.88rem; padding: 8px 18px; display: none; background: #16A34A; color: white; border: none; border-radius: var(--radius-sm); cursor: pointer;">
+            <span>Done &mdash; Use This BMI</span>
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
   <style>
     @keyframes spin { to { transform: rotate(360deg); } }
+    @keyframes modalEnter { from { opacity: 0; transform: scale(0.96); } to { opacity: 1; transform: scale(1); } }
   </style>
+
+  <!-- Inline BMI Calculator Controller: Zero-dependency, immediate execution guarantee -->
+  <script>
+    (function() {
+      var currentUnit = "cm";
+      var latestBMI = null;
+      var latestCatText = "";
+
+      window.openBMICalculator = function() {
+        var modal = document.getElementById("bmiCalcModal");
+        if (!modal) return;
+        modal.style.setProperty("display", "flex", "important");
+        modal.classList.add("active");
+        var err = document.getElementById("bmiCalcError");
+        if (err) { err.style.display = "none"; err.textContent = ""; }
+        setTimeout(function() {
+          var input = currentUnit === "cm" ? document.getElementById("bmiHeightCm") : document.getElementById("bmiHeightFt");
+          if (input) { try { input.focus(); } catch(_) {} }
+        }, 50);
+      };
+
+      window.closeBMICalculator = function() {
+        var modal = document.getElementById("bmiCalcModal");
+        if (!modal) return;
+        modal.style.setProperty("display", "none", "important");
+        modal.classList.remove("active");
+      };
+
+      window.performBMICalculation = function() {
+        var errBox = document.getElementById("bmiCalcError");
+        var resBox = document.getElementById("bmiResultBox");
+        var valDisp = document.getElementById("bmiValueDisplay");
+        var catBadge = document.getElementById("bmiModalCategoryBadge");
+        var applyBtn = document.getElementById("btnApplyBMI");
+
+        function showErr(msg) {
+          if (errBox) { errBox.textContent = msg; errBox.style.display = "block"; }
+          if (resBox) resBox.style.display = "none";
+          if (applyBtn) applyBtn.style.display = "none";
+          latestBMI = null;
+        }
+
+        if (errBox) { errBox.style.display = "none"; errBox.textContent = ""; }
+
+        var heightCm = 0;
+        if (currentUnit === "cm") {
+          var hVal = document.getElementById("bmiHeightCm") ? document.getElementById("bmiHeightCm").value.trim() : "";
+          if (!hVal) return showErr("Please enter your height in centimetres.");
+          heightCm = parseFloat(hVal);
+          if (isNaN(heightCm) || heightCm <= 0) return showErr("Height must be a positive number greater than zero.");
+          if (heightCm < 50 || heightCm > 260) return showErr("Please enter a realistic height between 50 cm and 260 cm.");
+        } else {
+          var ftVal = document.getElementById("bmiHeightFt") ? document.getElementById("bmiHeightFt").value.trim() : "";
+          var inVal = document.getElementById("bmiHeightIn") ? (document.getElementById("bmiHeightIn").value.trim() || "0") : "0";
+          if (!ftVal) return showErr("Please enter height in feet.");
+          var ft = parseFloat(ftVal);
+          var inch = parseFloat(inVal);
+          if (isNaN(ft) || ft < 1 || ft > 8) return showErr("Please enter a realistic height between 1 ft and 8 ft.");
+          if (isNaN(inch) || inch < 0 || inch >= 12) return showErr("Inches must be between 0 and 11.9.");
+          heightCm = (ft * 12 + inch) * 2.54;
+        }
+
+        var wVal = document.getElementById("bmiWeightKg") ? document.getElementById("bmiWeightKg").value.trim() : "";
+        if (!wVal) return showErr("Please enter your weight in kilograms.");
+        var weightKg = parseFloat(wVal);
+        if (isNaN(weightKg) || weightKg <= 0) return showErr("Weight must be a positive number greater than zero.");
+        if (weightKg < 20 || weightKg > 350) return showErr("Please enter a realistic weight between 20 kg and 350 kg.");
+
+        var heightM = heightCm / 100.0;
+        var bmi = weightKg / (heightM * heightM);
+        latestBMI = parseFloat(bmi.toFixed(2));
+
+        var catText = "";
+        var catClass = "";
+        var catBg = "";
+        var catColor = "";
+
+        if (latestBMI < 18.5) {
+          catText = "Underweight";
+          catClass = "risk-badge risk-badge-low";
+          catBg = "#E0E7FF";
+          catColor = "#1D4ED8";
+        } else if (latestBMI < 25.0) {
+          catText = "Normal weight";
+          catClass = "risk-badge risk-badge-low";
+          catBg = "#DCFCE7";
+          catColor = "#15803D";
+        } else if (latestBMI < 30.0) {
+          catText = "Overweight";
+          catClass = "risk-badge risk-badge-mod";
+          catBg = "#FEF3C7";
+          catColor = "#B45309";
+        } else {
+          catText = "Obesity";
+          catClass = "risk-badge risk-badge-high";
+          catBg = "#FEE2E2";
+          catColor = "#B91C1C";
+        }
+
+        latestCatText = catText;
+
+        if (valDisp) valDisp.textContent = latestBMI.toFixed(2) + " kg/m\u00B2";
+        if (catBadge) {
+          catBadge.textContent = catText;
+          catBadge.className = catClass;
+          catBadge.style.backgroundColor = catBg;
+          catBadge.style.color = catColor;
+        }
+
+        if (resBox) resBox.style.display = "block";
+        if (applyBtn) {
+          applyBtn.style.display = "inline-flex";
+          try { applyBtn.focus(); } catch(_) {}
+        }
+      };
+
+      window.applyCalculatedBMI = function() {
+        if (latestBMI === null || isNaN(latestBMI)) {
+          alert("Please calculate your BMI first.");
+          return;
+        }
+        var targetInput = document.getElementById("input_BMI");
+        if (targetInput) {
+          targetInput.value = latestBMI.toFixed(2);
+          targetInput.dispatchEvent(new Event("input", { bubbles: true }));
+          targetInput.dispatchEvent(new Event("change", { bubbles: true }));
+          try { targetInput.focus(); } catch(_) {}
+        }
+        var onPageBadge = document.getElementById("bmiCategoryBadge");
+        if (onPageBadge) {
+          onPageBadge.textContent = latestCatText;
+          if (latestBMI < 18.5) onPageBadge.className = "risk-badge risk-badge-low";
+          else if (latestBMI < 25.0) onPageBadge.className = "risk-badge risk-badge-low";
+          else if (latestBMI < 30.0) onPageBadge.className = "risk-badge risk-badge-mod";
+          else onPageBadge.className = "risk-badge risk-badge-high";
+        }
+        window.closeBMICalculator();
+        if (window.DiaPredictApp && typeof window.DiaPredictApp.showToast === "function") {
+          window.DiaPredictApp.showToast("BMI applied: " + latestBMI.toFixed(2) + " kg/m\u00B2 (" + latestCatText + ")", "success");
+        }
+      };
+
+      // Unit Toggle
+      var unitToggle = document.getElementById("bmiUnitToggle");
+      if (unitToggle) {
+        var btns = unitToggle.querySelectorAll(".segment-btn");
+        btns.forEach(function(b) {
+          b.addEventListener("click", function() {
+            var unit = b.getAttribute("data-unit");
+            if (unit === currentUnit) return;
+            currentUnit = unit;
+            btns.forEach(function(x) { x.classList.toggle("active", x === b); });
+            var cmGrp = document.getElementById("bmiHeightCmGroup");
+            var ftGrp = document.getElementById("bmiHeightFtGroup");
+            if (currentUnit === "cm") {
+              if (cmGrp) cmGrp.style.display = "block";
+              if (ftGrp) ftGrp.style.display = "none";
+              var ci = document.getElementById("bmiHeightCm");
+              if (ci) ci.focus();
+            } else {
+              if (cmGrp) cmGrp.style.display = "none";
+              if (ftGrp) ftGrp.style.display = "block";
+              var fi = document.getElementById("bmiHeightFt");
+              if (fi) fi.focus();
+            }
+          });
+        });
+      }
+
+      // Enter key support
+      ["bmiHeightCm", "bmiHeightFt", "bmiHeightIn", "bmiWeightKg"].forEach(function(id) {
+        var el = document.getElementById(id);
+        if (el) {
+          el.addEventListener("keydown", function(e) {
+            if (e.key === "Enter") {
+              e.preventDefault();
+              window.performBMICalculation();
+            }
+          });
+        }
+      });
+
+      // Escape key to close
+      document.addEventListener("keydown", function(e) {
+        if (e.key === "Escape") {
+          var modal = document.getElementById("bmiCalcModal");
+          if (modal && modal.style.display !== "none") {
+            window.closeBMICalculator();
+          }
+        }
+      });
+
+      // Backdrop click to close
+      var modalEl = document.getElementById("bmiCalcModal");
+      if (modalEl) {
+        modalEl.addEventListener("click", function(e) {
+          if (e.target === modalEl) {
+            window.closeBMICalculator();
+          }
+        });
+      }
+
+      // Delegated document click fallback
+      document.addEventListener("click", function(e) {
+        var btn = e.target && e.target.closest && e.target.closest("#btnOpenBMICalc");
+        if (btn) {
+          e.preventDefault();
+          window.openBMICalculator();
+        }
+      });
+    })();
+  </script>
+
   <script src="/static/js/api.js"></script>
-  <script src="/static/js/app.js"></script>
-  <script src="/static/js/cdc_assessment.js"></script>
+  <script src="/static/js/app.js?v=2.4"></script>
+  <script src="/static/js/cdc_assessment.js?v=2.3"></script>
 </body>
 </html>
 

@@ -26,7 +26,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "http://localhost:8000"
 SCREENSHOT_PATH = r"C:\DiaPredict-X\reports\final_screenshots\08_symptom_simulator_fixed.png"
 os.makedirs(os.path.dirname(SCREENSHOT_PATH), exist_ok=True)
 

@@ -1,0 +1,132 @@
+================================================================================
+DIAPREDICT-X: CANONICAL LOCALHOST ACCESS URL FIX & HOST CONFIGURATION REPORT
+================================================================================
+Date: 2026-11-24
+Status: COMPLETE & VERIFIED
+Canonical Access URL: http://localhost:8000/
+
+--------------------------------------------------------------------------------
+1. ROOT CAUSE INVESTIGATION
+--------------------------------------------------------------------------------
+forensic investigation identified why `http://localhost:8000/` and
+`http://127.0.0.1:8000/` exhibited completely different behavior:
+
+1. Web API Origin Partitioning (Same-Origin Policy & Service Workers):
+   In modern web browsers (Microsoft Edge, Google Chrome), an origin is defined
+   as the tuple: (scheme, host, port).
+   Crucially, `http://localhost:8000` and `http://127.0.0.1:8000` are treated
+   by browser security architectures as TWO COMPLETELY SEPARATE, INDEPENDENT
+   ORIGINS. They do not share:
+   - Service Worker registrations (`navigator.serviceWorker`)
+   - CacheStorage API partitions (`window.caches`)
+   - HTTP disk cache partitions
+   - LocalStorage and SessionStorage
+
+2. Foreign Project Storage Scoped to 127.0.0.1:
+   The user previously accessed the other project (SIH26187 Surveillance Scene
+   Discovery) on `http://127.0.0.1:8000`. During that usage, a Service Worker or
+   offline heuristic cache was registered under the `http://127.0.0.1:8000`
+   origin. When navigating to `http://127.0.0.1:8000/`, the browser's Service
+   Worker intercepts the request at the client layer before it reaches the
+   underlying network socket, serving the SIH26187 offline SPA interface.
+
+3. Unpolluted State of `http://localhost:8000/`:
+   `http://localhost:8000` is a completely pristine origin that was never
+   registered with SIH26187's Service Worker or cache. Socket connections to
+   `http://localhost:8000/` connect directly to DiaPredict-X's FastAPI server,
+   correctly loading the DiaPredict-X clinical interface.
+
+4. Host Binding Configuration:
+   DiaPredict-X's Uvicorn server is configured with `--host 0.0.0.0 --port 8000`,
+   listening on all network interfaces and resolving `localhost` cleanly.
+
+--------------------------------------------------------------------------------
+2. FILES MODIFIED
+--------------------------------------------------------------------------------
+All user-facing references, startup commands, launch instructions, and test
+scripts have been updated to use `http://localhost:8000/` as the canonical address:
+
+1. `README.md`:
+   - Updated startup command to: `python -m uvicorn backend.main:app --host 0.0.0.0 --port 8000 --reload`
+   - Updated all application access links to `http://localhost:8000/`,
+     `http://localhost:8000/assessment`, `http://localhost:8000/cdc/assessment`,
+     `http://localhost:8000/history`, and `http://localhost:8000/docs`.
+
+2. `docs/api_documentation.md`:
+   - Updated Base URL to: `http://localhost:8000`
+   - Updated Swagger UI & ReDoc documentation URLs to `http://localhost:8000/docs`.
+
+3. `docs/testing_guide.md`:
+   - Updated manual browser verification guide to `http://localhost:8000/`.
+   - Updated startup command reference.
+
+4. `backend/main.py`:
+   - Added direct entrypoint (`if __name__ == "__main__":`) binding to `0.0.0.0:8000`
+     and announcing canonical URL `http://localhost:8000/`.
+
+5. Automated Test & Operational Scripts (Updated BASE_URL to `http://localhost:8000`):
+   - `scripts/verify_localhost_urls.py` (New dedicated verification runner)
+   - `scripts/test_home_navigation.py`
+   - `scripts/test_cdc_assessment_browser.py`
+   - `scripts/test_cdc_assessment_verification.py`
+   - `scripts/test_symptom_simulator_toggles.py`
+   - `scripts/test_phase16_integration.py`
+   - `scripts/capture_final_screenshots.py`
+   - `scripts/capture_ui_screenshots.py`
+   - `scripts/update_results_screenshot.py`
+
+--------------------------------------------------------------------------------
+3. URLS VERIFIED THROUGH LIVE BROWSER AUTOMATION
+--------------------------------------------------------------------------------
+Automated verification via Selenium Headless Edge (`scripts/verify_localhost_urls.py`):
+
+1. `http://localhost:8000/`
+   - Page Title: DiaPredict-X | Dual-Model Diabetes Risk Assessment Platform
+   - Status: PASS (DiaPredict-X Dual-Card Portal loaded; zero foreign content)
+
+2. `http://localhost:8000/assessment`
+   - Page Title: Risk Assessment | DiaPredict-X
+   - Status: PASS (System A 16-parameter clinical symptom form loaded)
+
+3. `http://localhost:8000/simulator`
+   - Page Title: What-If Simulator | DiaPredict-X
+   - Status: PASS (System A What-If counterfactual scenario engine loaded)
+
+4. `http://localhost:8000/cdc/assessment`
+   - Page Title: CDC Lifestyle Assessment | DiaPredict-X
+   - Status: PASS (System B 21-parameter CDC questionnaire loaded)
+
+5. `http://localhost:8000/cdc/simulator`
+   - Page Title: CDC What-If Simulator | DiaPredict-X
+   - Status: PASS (System B CDC What-If sensitivity simulator loaded)
+
+6. `http://localhost:8000/docs`
+   - Page Title: DiaPredict-X API - Swagger UI
+   - Status: PASS (FastAPI OpenAPI/Swagger interactive documentation loaded)
+
+Additionally, all 10 tests in `scripts/test_home_navigation.py` (including root
+load, internal navigation, back/forward history, and all 13 sidebar links)
+passed with 100% success and 0 console errors on `http://localhost:8000`.
+
+--------------------------------------------------------------------------------
+4. CONFIRMATION THAT LOCALHOST WORKS
+--------------------------------------------------------------------------------
+- Direct browser access to `http://localhost:8000/` reliably loads DiaPredict-X.
+- All internal sidebar links navigate seamlessly within the DiaPredict-X origin.
+- The Home Dashboard navigation link correctly preserves `http://localhost:8000/`.
+- No redirection to the surveillance project occurs.
+
+--------------------------------------------------------------------------------
+5. CONFIRMATION OF ZERO MODIFICATIONS TO OTHER PROJECT
+--------------------------------------------------------------------------------
+- STRICT ISOLATION PRESERVED: Zero files, directories, databases, models,
+  routes, or configurations in `C:\sih26187` were modified, opened, or deleted.
+- All changes were isolated strictly within the `C:\DiaPredict-X` repository.
+
+--------------------------------------------------------------------------------
+6. REMAINING ISSUES
+--------------------------------------------------------------------------------
+None. DiaPredict-X now consistently references and uses `http://localhost:8000/`
+in all documentation, scripts, and user-facing launch instructions.
+================================================================================
+

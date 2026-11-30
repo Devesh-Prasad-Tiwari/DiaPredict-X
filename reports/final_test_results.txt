@@ -1,6 +1,6 @@
 ================================================================================
 DIAPREDICT-X: PHASE 17 FINAL AUTOMATED AUDIT & VERIFICATION REPORT
-Generated At: 2026-11-18T08:42:22.087609+00:00 (UTC)
+Generated At: 2026-11-24T11:07:37.185593+00:00 (UTC)
 Workspace:    C:\DiaPredict-X
 Environment:  Python 3.14.6 | FastAPI 2.0.0 | scikit-learn 1.6.1 | XGBoost 2.1.4
 ================================================================================
@@ -33,14 +33,14 @@ SECTION 2: DATABASE & PRIVACY AUDIT (TABLE SEGREGATION)
 ================================================================================
 Database Location: C:\DiaPredict-X\data\assessment_history.db
 Identified Tables: assessment_history, cdc_assessment_history
-System A Table (assessment_history):     139 records logged (Namespace leakage: 0)
-System B Table (cdc_assessment_history): 234 records logged (Namespace leakage: 0)
+System A Table (assessment_history):     157 records logged (Namespace leakage: 0)
+System B Table (cdc_assessment_history): 266 records logged (Namespace leakage: 0)
 Database Segregation Audit: 100% ISOLATED. ZERO NAMESPACE COLLISION.
 
 ================================================================================
 SECTION 3: AUTOMATED TEST SUITE EXECUTION (PYTEST)
 ================================================================================
-Execution Duration: 16.45 seconds
+Execution Duration: 24.73 seconds
 Pytest Returncode:  0
 --------------------------------------------------------------------------------
 ============================= test session starts =============================
@@ -144,8 +144,20 @@ tests/test_symptom_assessment.py::test_symptom_persistence_in_database PASSED [1
   C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\shap\plots\colors\_colors.py:49: PendingDeprecationWarning: The set_under function will be deprecated in a future version. Use cmap.with_extremes(under=...) or Colormap(under=...) instead.
     red_blue.set_under(gray_rgb.tolist(), 1.0)  # "under" is incorrectly used instead of "bad" in the scatter plot
 
+tests/test_api.py::test_api_symptom_lime
+  C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\utils\parallel.py:161: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000019DA66F0130>
+    for k, v in zip(warning_filter_keys, filter_args)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
+tests/test_api.py::test_api_symptom_lime
+  C:\Users\Admin\AppData\Local\Programs\Python\Python314\Lib\site-packages\sklearn\utils\parallel.py:161: ResourceWarning: unclosed database in <sqlite3.Connection object at 0x0000019DA7125F30>
+    for k, v in zip(warning_filter_keys, filter_args)
+  Enable tracemalloc to get traceback where the object was allocated.
+  See https://docs.pytest.org/en/stable/how-to/capture-warnings.html#resource-warnings for more info.
+
 -- Docs: https://docs.pytest.org/en/stable/how-to/capture-warnings.html
-======================= 76 passed, 4 warnings in 14.50s =======================
+======================= 76 passed, 6 warnings in 20.96s =======================
 
 --------------------------------------------------------------------------------
 ================================================================================

@@ -23,12 +23,26 @@ document.addEventListener("DOMContentLoaded", () => {
 });
 
 function renderResults(inputs, pred) {
-  const probVal = pred.probability !== undefined ? pred.probability : (pred.probability_pct / 100);
-  const probPct = pred.probability_pct !== undefined ? pred.probability_pct : (probVal * 100);
+  // Single unified source of truth for probability
+  let probVal = 0;
+  let probPct = 0;
+
+  if (pred.probability_pct !== undefined && pred.probability_pct !== null) {
+    probPct = Number(pred.probability_pct);
+    probVal = pred.probability !== undefined ? Number(pred.probability) : probPct / 100.0;
+  } else if (pred.probability !== undefined && pred.probability !== null) {
+    probVal = Number(pred.probability);
+    probPct = probVal <= 1.0 ? probVal * 100.0 : probVal;
+  }
+
+  // Canonical percentage bounded strictly to [0.0, 100.0]
+  probPct = Math.max(0, Math.min(100, Math.round(probPct * 100) / 100));
+  probVal = probPct / 100.0;
+
   const predLabel = pred.prediction_label || (probVal >= 0.5 ? "Positive" : "Negative");
   const assessId = pred.assessment_id || DiaPredictApp.getActiveAssessmentId() || "N/A";
 
-  // 1. Render Plotly Gauge
+  // 1. Render Plotly Gauge using the unified probability percentage
   renderGaugeChart(probPct);
 
   // 2. Risk Stratification Tier
@@ -90,11 +104,23 @@ function renderGaugeChart(probPct) {
   const container = document.getElementById("gaugeChartContainer");
   if (!container || !window.Plotly) return;
 
+  // Single canonical percentage in range [0, 100]
+  // Handles both decimal probability values (e.g. 0.83, 1.0) and percentages (e.g. 83, 100)
+  let normalizedPct = 0;
+  if (typeof probPct === "number" && !isNaN(probPct)) {
+    if (probPct > 0 && probPct <= 1.0) {
+      normalizedPct = probPct * 100.0;
+    } else {
+      normalizedPct = probPct;
+    }
+  }
+  normalizedPct = Math.max(0, Math.min(100, Math.round(normalizedPct * 100) / 100));
+
   const data = [
     {
       type: "indicator",
       mode: "gauge+number",
-      value: probPct,
+      value: normalizedPct,
       number: {
         suffix: "%",
         font: { size: 38, color: "#0D2B45", family: "inherit" }
@@ -117,7 +143,7 @@ function renderGaugeChart(probPct) {
         threshold: {
           line: { color: "#DC2626", width: 4 },
           thickness: 0.75,
-          value: 50
+          value: normalizedPct
         }
       }
     }

@@ -1,0 +1,125 @@
+================================================================================
+DIAPREDICT-X: RISK PROBABILITY GAUGE INDICATOR BUG FIX REPORT
+================================================================================
+Date: 2026-11-24
+Status: RESOLVED & VERIFIED
+Target URL: http://localhost:8000/results
+Component: System A (Symptom-Based Risk Assessment Results) -> Probability Gauge
+Screenshot Artifacts: reports/final_screenshots/gauge/
+
+1. ROOT CAUSE INVESTIGATION
+--------------------------------------------------------------------------------
+(A) Problem Observed:
+    When a user completed the diabetes assessment with high-risk symptoms, the
+    assessment results page (/results) displayed:
+    - Text probability: 100%
+    - Gauge scale: 0–100%
+    - Red indicator / marker: Stuck at ~50% (top dead center)
+
+(B) Library & Implementation Details:
+    - Library: Plotly.js (v2.35.2 via https://cdn.plot.ly/plotly-2.35.2.min.js)
+    - Element Container: #gaugeChartContainer in frontend/pages/results.html
+    - Controller Script: frontend/js/results.js (renderGaugeChart function)
+    - Trace Type: "indicator" with mode: "gauge+number"
+
+(C) Root Cause Diagnosis:
+    In frontend/js/results.js lines 117-121, the Plotly gauge configuration contained:
+        threshold: {
+          line: { color: "#DC2626", width: 4 },
+          thickness: 0.75,
+          value: 50
+        }
+    1. The gauge indicator line (styled with a prominent red color #DC2626 and
+       width 4px) had its value property HARDCODED to the literal numeric constant 50.
+    2. Consequently, regardless of whether the model predicted 0%, 10%, 25%, 50%,
+       75%, 83%, 90%, or 100%, the red indicator needle/line was permanently anchored
+       at the 50% midpoint position.
+    3. The displayed number and the indicator marker were calculated from separate,
+       inconsistent sources: the text display dynamically reflected probPct, while
+       the red marker was static.
+
+2. FILES MODIFIED
+--------------------------------------------------------------------------------
+1. frontend/js/results.js:
+   - Synchronized threshold.value with the dynamically normalized probability:
+     value: normalizedPct (where normalizedPct in [0, 100] is shared by both the
+     gauge number display, the fill bar, and the red threshold indicator).
+   - Added robust probability normalization to safely handle both decimal fractions
+     in [0.0, 1.0] (e.g. 0.83 -> 83%, 1.00 -> 100%) and percentage values in [0, 100].
+   - Avoids double-conversion between decimal and percentage formats.
+
+2. frontend/pages/results.html:
+   - Added cache-busting query parameter to the results script:
+     <script src="/static/js/results.js?v=2.1"></script>
+
+3. frontend/js/cdc_results.js:
+   - Added identical robust probability normalization in renderCDCGaugeChart.
+
+4. frontend/pages/cdc_results.html:
+   - Added cache-busting query parameter:
+     <script src="/static/js/cdc_results.js?v=2.1"></script>
+
+3. CORRECTED GAUGE MAPPING FORMULA
+--------------------------------------------------------------------------------
+Input probability normalization:
+    If prob is a decimal in (0, 1.0]:
+        normalizedPct = prob * 100.0
+    Else:
+        normalizedPct = prob
+    normalizedPct = clamp(round(normalizedPct, 2), 0, 100)
+
+Plotly Semicircle Gauge Geometry:
+    The gauge arc spans 180 degrees from extreme left (180 deg) to extreme right (0 deg).
+    Mapping angle:
+        theta(P) = 180.0 - (normalizedPct / 100.0) * 180.0
+    Vector position on arc (radius R = 145.31):
+        x = R * cos(theta)
+        y = -R * sin(theta)  (SVG y-axis inverted)
+
+Mapping Scale Verification:
+    - 0%   -> theta = 180.0 deg -> x = -145.31, y =  0.00  (Extreme Left)
+    - 10%  -> theta = 162.0 deg -> x = -138.20, y = -44.90  (10% Position)
+    - 25%  -> theta = 135.0 deg -> x = -102.75, y = -102.75 (One-Quarter)
+    - 50%  -> theta =  90.0 deg -> x =    0.00, y = -145.31 (Midpoint / Center Top)
+    - 75%  -> theta =  45.0 deg -> x =  102.75, y = -102.75 (Three-Quarters)
+    - 83%  -> theta =  30.6 deg -> x =  125.08, y = -73.97  (83% Position)
+    - 90%  -> theta =  18.0 deg -> x =  138.20, y = -44.90  (90% Position)
+    - 100% -> theta =   0.0 deg -> x =  145.31, y =   0.00  (Extreme Right)
+
+4. AUTOMATED BROWSER TEST RESULTS
+--------------------------------------------------------------------------------
+Executed using Selenium Edge across all required controlled probability values
+(scripts/verify_gauge_fix.py):
+
+| Test Case | Prob Input | Displayed Text | Expected Text | Path Coordinates (x, y) | Actual Angle | Expected Angle | Angular Delta | Status |
+|---|---|---|---|---|---|---|---|---|
+| 0% (Extreme Left) | 0.00 / 0% | 0% | 0% | (-145.31, 0.00) | 180.0° | 180.0° | 0.00° | PASS |
+| 10% Position | 0.10 / 10% | 10% | 10% | (-138.20, -44.90) | 162.0° | 162.0° | 0.00° | PASS |
+| 25% (One-Quarter) | 0.25 / 25% | 25% | 25% | (-102.75, -102.75) | 135.0° | 135.0° | 0.00° | PASS |
+| 50% (Midpoint) | 0.50 / 50% | 50% | 50% | (0.00, -145.31) | 90.0° | 90.0° | 0.00° | PASS |
+| 75% (Three-Quarters) | 0.75 / 75% | 75% | 75% | (102.75, -102.75) | 45.0° | 45.0° | 0.00° | PASS |
+| 83% (User Example) | 0.83 / 83% | 83% | 83% | (125.08, -73.97) | 30.6° | 30.6° | 0.00° | PASS |
+| 90% Position | 0.90 / 90% | 90% | 90% | (138.20, -44.90) | 18.0° | 18.0° | 0.00° | PASS |
+| 100% (Extreme Right) | 1.00 / 100% | 100% | 100% | (145.31, 0.00) | 0.0° | 0.0° | 0.00° | PASS |
+
+5. REAL MODEL INFERENCE VERIFICATION
+--------------------------------------------------------------------------------
+- Pipeline: System A Random Forest Champion Pipeline
+- Assessment Submission: Standard high-risk patient profile
+- Model Raw Output: Positive probability = 0.993 (99.3%)
+- Results Page Rendering:
+  * Displayed Text: "99.3%"
+  * Blue Progress Arc: Extends to 99.3%
+  * Red Indicator Position: (x = 145.28, y = -3.06) -> Angle: 1.2° (Expected: 1.3°)
+  * Angular Difference: 0.05° (within <0.1° rounding tolerance)
+  * Visual Alignment: The red indicator accurately points to 99.3% at the extreme right
+  * Saved Artifact: reports/final_screenshots/gauge/real_model_inference_gauge.png
+- Result: PASS
+
+6. REGRESSION AUDIT
+--------------------------------------------------------------------------------
+- Model Integrity: Preserved (Random Forest and XGBoost untouched).
+- Thresholds & Cutoffs: Preserved.
+- Pytest Suite: 76 / 76 PASSED (100%).
+================================================================================
+

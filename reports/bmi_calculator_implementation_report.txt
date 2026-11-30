@@ -1,0 +1,110 @@
+================================================================================
+DIAPREDICT-X: CDC QUESTIONNAIRE BMI CALCULATOR IMPLEMENTATION REPORT
+================================================================================
+Date: 2026-11-24
+Status: COMPLETE & VERIFIED
+Target URL: http://localhost:8000/cdc/assessment
+
+--------------------------------------------------------------------------------
+1. FILES MODIFIED
+--------------------------------------------------------------------------------
+1. `frontend/pages/cdc_assessment.html`:
+   - Added compact "🧮 Calculate BMI" button (`#btnOpenBMICalc`) alongside the
+     existing BMI input field (`#input_BMI`) and on-page badge (`#bmiCategoryBadge`).
+   - Integrated the `#bmiCalcModal` centre-screen popup dialog structure before
+     `#formLoadingOverlay` with Metric (cm) and Imperial (ft/in) options,
+     inputs, error display area, calculated result card, and action buttons.
+   - Preserved manual editing of `#input_BMI` with `step="any"` for precision.
+
+2. `frontend/css/dashboard.css`:
+   - Added `.modal-backdrop.active { display: flex; }` to activate the existing
+     modal backdrop and animation styles.
+
+3. `frontend/js/cdc_assessment.js`:
+   - Implemented `setupBMICalculatorModal(targetBmiInput)`:
+     * Manages modal open/close (via button, (X), Cancel, Escape key, or backdrop click).
+     * Handles Metric (cm) vs Imperial (ft/in) unit switching.
+     * Enforces clinical input validation.
+     * Computes standard BMI using formula: Weight (kg) / [Height (m)]^2.
+     * Displays WHO/CDC adult classification categories with visual badges.
+     * "Done — Use This BMI" button populates `#input_BMI`, dispatches `input` and
+       `change` events, updates the on-page `#bmiCategoryBadge`, displays a
+       success toast, and keeps the field manually editable.
+
+--------------------------------------------------------------------------------
+2. FORMULA IMPLEMENTED
+--------------------------------------------------------------------------------
+- Standard Body Mass Index (Quetelet index):
+  BMI = Weight (kg) / [Height (m)]^2
+
+- Height Conversions:
+  * Metric: Height (m) = Height (cm) / 100
+  * Imperial: Total Inches = (Feet * 12) + Inches
+              Height (cm) = Total Inches * 2.54
+              Height (m) = Height (cm) / 100
+
+- Precision:
+  Computed to 2 decimal places (`.toFixed(2)`), e.g., 22.49, 25.35, 31.25, 21.60.
+
+- Classification Thresholds (WHO / CDC Adult Reference):
+  * < 18.50:       Underweight  (Badge: blue)
+  * 18.50 - 24.99: Normal weight (Badge: green)
+  * 25.00 - 29.99: Overweight    (Badge: amber)
+  * >= 30.00:      Obesity       (Badge: red)
+
+--------------------------------------------------------------------------------
+3. VALIDATION & ERROR HANDLING RULES
+--------------------------------------------------------------------------------
+- Height: Must be non-empty, numeric, and positive (> 0).
+  Sensible clinical limits: 50 cm to 260 cm (or 1 to 8 ft, 0 to 11.9 in).
+- Weight: Must be non-empty, numeric, and positive (> 0).
+  Sensible clinical limits: 20 kg to 350 kg.
+- Zero-Division Prevention: Enforced by height > 0 validation.
+- Friendly error messages rendered within `#bmiCalcError`.
+- Invalid inputs prevent population of the CDC form.
+- Cancelling or closing without clicking "Done" leaves `#input_BMI` unmodified.
+
+--------------------------------------------------------------------------------
+4. BENCHMARK CALCULATION VERIFICATION RESULTS
+--------------------------------------------------------------------------------
+All 4 benchmark profiles required by specification verified via automated suite:
+
+| Height | Weight | Expected BMI | Actual Calculated | Category Verified | Result |
+| :---: | :---: | :---: | :---: | :---: | :---: |
+| 170 cm | 65 kg | 22.49 | 22.49 kg/m² | Normal weight | PASS |
+| 172 cm | 75 kg | 25.35 | 25.35 kg/m² | Overweight | PASS |
+| 160 cm | 80 kg | 31.25 | 31.25 kg/m² | Obesity | PASS |
+| 180 cm | 70 kg | 21.60 | 21.60 kg/m² | Normal weight | PASS |
+
+Imperial Conversion Test:
+- 5 ft 8 in (172.72 cm), 75 kg -> 25.14 kg/m² (Overweight) -> PASS
+
+--------------------------------------------------------------------------------
+5. BROWSER AUTOMATION TESTING RESULTS
+--------------------------------------------------------------------------------
+Executed via Selenium Edge (`scripts/test_bmi_calculator.py`):
+1. 'Calculate BMI' button located alongside `#input_BMI`: PASS
+2. Modal opens with backdrop overlay and focuses height input: PASS
+3. All 4 benchmark calculations verified: PASS
+4. Imperial unit conversion verified: PASS
+5. Validation errors (empty, negative, out-of-bounds) handled cleanly: PASS
+6. Modal closes cleanly via (X), Escape, and Cancel without altering BMI: PASS
+7. 'Done — Use This BMI' populates `#input_BMI` with 25.35: PASS
+8. On-page `#bmiCategoryBadge` automatically updates to Overweight: PASS
+9. Populated value remains editable manually: PASS
+10. Full assessment submission with populated BMI navigates to `/cdc/results`: PASS
+11. Verification screenshot saved: reports/final_screenshots/bmi_calculator_verified.png
+
+--------------------------------------------------------------------------------
+6. CONFIRMATION OF PRESERVED FUNCTIONALITY & INTEGRITY
+--------------------------------------------------------------------------------
+- CDC XGBoost champion model: 100% UNCHANGED.
+- CDC BRFSS dataset (253,680 records): SHA-256 Verified INTACT.
+- Model preprocessing pipeline: 100% UNCHANGED.
+- Feature names and encoding order: 100% UNCHANGED.
+- SHAP (TreeExplainer) & LIME explanations: 100% UNCHANGED.
+- What-If Simulator & Recommendations: 100% UNCHANGED.
+- SQLite Assessment History: 100% UNCHANGED.
+- Pytest Test Suite: 76 / 76 Passed (100%).
+================================================================================
+

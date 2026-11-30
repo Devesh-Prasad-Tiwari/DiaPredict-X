@@ -19,7 +19,7 @@ import urllib.request
 import urllib.error
 
 BASE_DIR = r"C:\DiaPredict-X"
-API_URL = "http://127.0.0.1:8000/api/cdc/assessment/predict"
+API_URL = "http://localhost:8000/api/cdc/assessment/predict"
 DB_PATH = os.path.join(BASE_DIR, "data", "assessment_history.db")
 
 EXPECTED_HASHES = {

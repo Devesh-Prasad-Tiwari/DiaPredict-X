@@ -3,7 +3,7 @@ DiaPredict-X: Browser Automation Test for CDC Assessment
 Script: scripts/test_cdc_assessment_browser.py
 
 Automates:
-1. Headless Edge navigation to http://127.0.0.1:8000/cdc/assessment
+1. Headless Edge navigation to http://localhost:8000/cdc/assessment
 2. Testing client-side validation error handling (e.g., out-of-range BMI), verifying clean toast and NO [object Object]
 3. Filling out or selecting a valid profile
 4. Submitting form ("Run CDC Assessment")
@@ -21,7 +21,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait
 from selenium.webdriver.support import expected_conditions as EC
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "http://localhost:8000"
 SCREENSHOT_DIR = r"C:\DiaPredict-X\reports\final_screenshots"
 os.makedirs(SCREENSHOT_DIR, exist_ok=True)
 SCREENSHOT_PATH = os.path.join(SCREENSHOT_DIR, "cdc_assessment_success.png")

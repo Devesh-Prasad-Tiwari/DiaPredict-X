@@ -3,6 +3,9 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
+  <meta http-equiv="Pragma" content="no-cache">
+  <meta http-equiv="Expires" content="0">
   <title>DiaPredict-X | Dual-Model Diabetes Risk Assessment Platform</title>
   <link rel="stylesheet" href="/static/css/style.css">
   <link rel="stylesheet" href="/static/css/dashboard.css">
@@ -107,12 +110,7 @@
           </button>
           <h2>DiaPredict-X Clinical Intelligence Portal</h2>
         </div>
-        <div class="topbar-actions">
-          <div class="session-indicator">
-            <span class="dot"></span>
-            <span>Active Session</span>
-          </div>
-        </div>
+        <div class="topbar-actions"></div>
       </header>
 
       <div class="content-container">
@@ -152,7 +150,7 @@
 
         <div class="grid-2" style="margin-bottom: 32px; gap: 24px;">
           <!-- Card A: Symptom-Based Assessment -->
-          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--primary-blue); position: relative; overflow: hidden;">
+          <div class="card assessment-card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid var(--primary-blue); position: relative;">
             <div style="position: absolute; top: 12px; right: 14px;">
               <span class="risk-badge risk-badge-low" style="font-size: 0.72rem; letter-spacing: 0.05em;">SYSTEM A &bull; CLINICAL</span>
             </div>
@@ -208,7 +206,7 @@
           </div>
 
           <!-- Card B: Lifestyle-Based Assessment -->
-          <div class="card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #0D2B45; position: relative; overflow: hidden;">
+          <div class="card assessment-card" style="display: flex; flex-direction: column; justify-content: space-between; border-top: 4px solid #0D2B45; position: relative;">
             <div style="position: absolute; top: 12px; right: 14px;">
               <span class="risk-badge" style="background:#FEF3C7; color:#92400E; font-size: 0.72rem; letter-spacing: 0.05em;">SYSTEM B &bull; EPIDEMIOLOGICAL</span>
             </div>

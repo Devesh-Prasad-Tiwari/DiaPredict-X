@@ -139,17 +139,21 @@ function setupCDCSimControls(data) {
         btnYes?.classList.remove("active");
       }
 
-      btnNo?.onclick = () => {
-        btnNo.classList.add("active");
-        btnYes.classList.remove("active");
-        if (hiddenInput) hiddenInput.value = btnNo.getAttribute("data-val") || "0";
-      };
+      if (btnNo) {
+        btnNo.onclick = () => {
+          btnNo.classList.add("active");
+          if (btnYes) btnYes.classList.remove("active");
+          if (hiddenInput) hiddenInput.value = btnNo.getAttribute("data-val") || "0";
+        };
+      }
 
-      btnYes?.onclick = () => {
-        btnYes.classList.add("active");
-        btnNo.classList.remove("active");
-        if (hiddenInput) hiddenInput.value = btnYes.getAttribute("data-val") || "1";
-      };
+      if (btnYes) {
+        btnYes.onclick = () => {
+          btnYes.classList.add("active");
+          if (btnNo) btnNo.classList.remove("active");
+          if (hiddenInput) hiddenInput.value = btnYes.getAttribute("data-val") || "1";
+        };
+      }
     }
   });
 }

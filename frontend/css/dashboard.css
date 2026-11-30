@@ -54,6 +54,38 @@
   box-shadow: var(--shadow-md);
 }
 
+/* Assessment Pathway Cards - Smooth Hover Zoom Effect */
+.assessment-card {
+  position: relative;
+  transition: transform 0.3s ease, box-shadow 0.3s ease, border-color 0.3s ease;
+  will-change: transform, box-shadow;
+}
+
+@media (hover: hover) and (pointer: fine) {
+  .assessment-card:hover {
+    transform: scale(1.02);
+    box-shadow: 0 12px 28px rgba(13, 43, 69, 0.12), 0 4px 10px rgba(13, 43, 69, 0.05);
+    border-color: #B0BEC5;
+    z-index: 2;
+  }
+}
+
+.assessment-card:focus-within {
+  border-color: var(--border-focus);
+  box-shadow: 0 0 0 3px rgba(66, 165, 245, 0.25), 0 8px 20px rgba(13, 43, 69, 0.08);
+  z-index: 2;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .assessment-card {
+    transition: none !important;
+    transform: none !important;
+  }
+  .assessment-card:hover {
+    transform: none !important;
+  }
+}
+
 .card-header {
   display: flex;
   justify-content: space-between;
@@ -472,10 +504,14 @@
   bottom: 0;
   background: rgba(13, 43, 69, 0.5);
   backdrop-filter: blur(4px);
-  z-index: 1000;
+  z-index: 10000;
   align-items: center;
   justify-content: center;
   padding: 20px;
+}
+
+.modal-backdrop.active {
+  display: flex !important;
 }
 
 .modal-content {
@@ -513,4 +549,118 @@
   justify-content: flex-end;
   gap: 12px;
 }
+
+/* ==========================================================================
+   Questionnaire Information (ⓘ) Buttons & Accessible Floating Tooltips
+   ========================================================================== */
+.info-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 19px;
+  height: 19px;
+  padding: 0;
+  margin-left: 6px;
+  vertical-align: middle;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: var(--primary-blue, #1565C0);
+  cursor: pointer;
+  transition: transform 0.2s cubic-bezier(0.4, 0, 0.2, 1),
+              color 0.2s ease,
+              background-color 0.2s ease,
+              box-shadow 0.2s ease;
+  line-height: 1;
+  position: relative;
+  flex-shrink: 0;
+}
+
+.info-btn svg {
+  width: 17px;
+  height: 17px;
+  stroke: currentColor;
+  stroke-width: 2.2;
+  transition: stroke 0.2s ease;
+  pointer-events: none;
+}
+
+.info-btn:hover {
+  transform: scale(1.15);
+  color: #0D47A1;
+  background-color: #E3F2FD;
+}
+
+.info-btn:focus-visible {
+  outline: 2px solid var(--primary-blue, #1565C0);
+  outline-offset: 2px;
+  background-color: #E3F2FD;
+}
+
+.info-btn.active {
+  color: #0D47A1;
+  background-color: #BBDEFB;
+  transform: scale(1.1);
+}
+
+/* Floating Tooltip Component */
+.clinical-tooltip {
+  position: fixed;
+  z-index: 100000;
+  max-width: 270px;
+  min-width: 180px;
+  padding: 10px 14px;
+  background: #0D2B45;
+  color: #FFFFFF;
+  font-size: 0.82rem;
+  font-weight: 400;
+  line-height: 1.45;
+  letter-spacing: 0.01em;
+  border-radius: 8px;
+  box-shadow: 0 10px 25px -3px rgba(13, 43, 69, 0.35),
+              0 4px 6px -2px rgba(13, 43, 69, 0.15);
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  pointer-events: none;
+  opacity: 0;
+  transform: translateY(4px);
+  transition: opacity 0.18s ease-out, transform 0.18s ease-out;
+  text-align: left;
+  word-break: normal;
+  display: none;
+}
+
+.clinical-tooltip.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.clinical-tooltip .tooltip-arrow {
+  position: absolute;
+  width: 8px;
+  height: 8px;
+  background: #0D2B45;
+  border: 1px solid rgba(255, 255, 255, 0.15);
+  transform: rotate(45deg);
+}
+
+.clinical-tooltip.placement-top .tooltip-arrow {
+  bottom: -5px;
+  border-top: none;
+  border-left: none;
+}
+
+.clinical-tooltip.placement-bottom .tooltip-arrow {
+  top: -5px;
+  border-bottom: none;
+  border-right: none;
+}
+
+.form-hint {
+  display: block;
+  font-size: 0.78rem;
+  color: var(--text-muted);
+  font-weight: 400;
+  margin-top: 3px;
+}
+
 

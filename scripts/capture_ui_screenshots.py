@@ -11,7 +11,7 @@ from selenium.webdriver.common.by import By
 from selenium.webdriver.support.ui import WebDriverWait, Select
 from selenium.webdriver.support import expected_conditions as EC
 
-BASE_URL = "http://127.0.0.1:8000"
+BASE_URL = "http://localhost:8000"
 OUTPUT_DIR = r"C:\DiaPredict-X\reports\frontend_integration\screenshots"
 os.makedirs(OUTPUT_DIR, exist_ok=True)
 
